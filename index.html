@@ -14,47 +14,7 @@
 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <script>
-
-    tailwind.config = {
-
-      theme: {
-
-        extend: {
-
-          fontFamily: {
-
-            display: ['"Syne"', 'sans-serif'],
-
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-
-            mono: ['"Space Mono"', 'ui-monospace', 'monospace'],
-
-          },
-
-          colors: {
-
-            bg: 'var(--bg)', panel: 'var(--panel)', panelAlt: 'var(--panel-alt)',
-
-            ink: 'var(--ink)', muted: 'var(--muted)', border: 'var(--border)',
-
-            borderStrong: 'var(--border-strong)', lime: 'var(--lime)',
-
-            magenta: 'var(--magenta)', cyan: 'var(--cyan)',
-
-          }
-
-        }
-
-      }
-
-    };
-
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 
   <style>
 
@@ -68,7 +28,7 @@
 
       --cyan-soft:rgba(122,231,255,.16); --dot:rgba(236,230,218,.08); --shadow:#000000;
 
-      --spot-fill:rgba(9,8,13,.78);
+      --spot-fill:rgba(8,7,12,.76);
 
     }
 
@@ -82,77 +42,423 @@
 
       --cyan-soft:rgba(31,94,196,.15); --dot:rgba(20,17,26,.11); --shadow:#14111a;
 
-      --spot-fill:rgba(20,17,26,.74);
+      --spot-fill:rgba(20,17,26,.72);
 
     }
 
-    body { background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; transition:background .18s,color .18s; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    .halftone-bg { background-image:radial-gradient(var(--dot) 1.1px,transparent 1.1px); background-size:14px 14px; }
+    html, body { height: 100%; }
 
-    .pop-shadow { box-shadow:3px 3px 0 var(--shadow); }
+    body {
 
-    .pop-btn { transition:transform .11s,box-shadow .11s,background .13s; }
+      background: var(--bg); color: var(--ink);
 
-    .pop-btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--shadow); }
+      font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    .stage-scroll { overflow:auto; display:flex; align-items:flex-start; justify-content:flex-start; }
+      font-size: 12px; line-height: 1.4;
 
-    .flatlay-wrap { position:relative; display:inline-block; line-height:0; border:1px solid var(--border-strong); box-shadow:6px 6px 0 var(--shadow); background:#09080d; touch-action:none; }
+      background-image: radial-gradient(var(--dot) 1.1px, transparent 1.1px);
 
-    .flatlay-img { display:block; width:100%; height:auto; user-select:none; -webkit-user-drag:none; }
+      background-size: 14px 14px;
 
-    .flatlay-overlay { position:absolute; inset:0; width:100%; height:100%; z-index:10; touch-action:none; }
+      display: flex; flex-direction: column; min-height: 100vh;
 
-    .console-shape { fill:rgba(122,231,255,.08); stroke:var(--cyan); stroke-width:2; stroke-dasharray:5 4; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; cursor:pointer; transition:fill .14s,stroke .14s; }
+      -webkit-font-smoothing: antialiased;
 
-    .console-shape:hover { fill:var(--lime-soft); stroke:var(--lime); stroke-dasharray:none; stroke-width:2.8; }
+      transition: background .18s, color .18s;
 
-    .console-shape.is-selected { fill:var(--magenta-soft); stroke:var(--magenta); stroke-dasharray:none; stroke-width:3; }
+    }
 
-    .sim-active .console-shape { fill:transparent; stroke:transparent; stroke-dasharray:none; }
+    @media (min-width: 1024px) { body { height: 100vh; overflow: hidden; } }
 
-    .sim-active .console-shape:hover { fill:var(--lime-soft); stroke:var(--lime); stroke-width:3; }
+    .syne { font-family: "Syne", system-ui, sans-serif; font-weight: 800; }
 
-    .sim-active .console-shape.is-selected { fill:var(--magenta-soft); stroke:var(--magenta); stroke-width:3.2; }
+    .serif { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; }
 
-    .mode-draw .flatlay-overlay { cursor:crosshair; }
+    .hidden { display: none !important; }
 
-    .mode-draw .console-shape { pointer-events:none; opacity:.4; }
+    .disabled-box { opacity: .4; pointer-events: none; }
 
-    .vertex-handle { cursor:grab; }
 
-    .vertex-handle:active { cursor:grabbing; }
 
-    .mid-handle { cursor:copy; opacity:.85; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
 
-    .mid-handle:hover { opacity:1; }
+    .btn {
 
-    ::-webkit-scrollbar { width:6px; height:6px; }
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
 
-    ::-webkit-scrollbar-track { background:var(--bg); }
+      padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border-strong);
 
-    ::-webkit-scrollbar-thumb { background:var(--border-strong); border-radius:2px; }
+      background: var(--bg); color: var(--ink); font-size: 11px; font-weight: 700;
 
-    input[type="range"] { accent-color:var(--lime); }
+      cursor: pointer; white-space: nowrap; transition: transform .1s, background .14s, color .14s;
+
+    }
+
+    .btn:active { transform: translate(1px, 1px); }
+
+    .btn-sm { padding: 4px 8px; font-size: 10px; }
+
+    .btn-lime { background: var(--lime); border-color: var(--lime); color: #09080d; box-shadow: 3px 3px 0 var(--shadow); }
+
+    .btn-mag { background: var(--magenta); border-color: var(--magenta); color: #09080d; box-shadow: 3px 3px 0 var(--shadow); }
+
+    .btn-cyn { background: var(--bg); border-color: var(--cyan); color: var(--cyan); }
+
+    .btn-cyn:hover { background: var(--cyan); color: #09080d; }
+
+    .btn-muted { color: var(--muted); }
+
+    .btn-muted:hover { color: var(--ink); border-color: var(--ink); }
+
+    .btn-danger { border-color: var(--magenta); color: var(--magenta); }
+
+    .btn-danger:hover { background: var(--magenta); color: #09080d; }
+
+    .btn-dashed { border-style: dashed; border-color: var(--lime); color: var(--lime); }
+
+    .btn-dashed:hover { background: var(--lime); color: #09080d; }
+
+    .btn-full { width: 100%; }
+
+    .btn[disabled] { opacity: .5; pointer-events: none; }
+
+
+
+    .field-lbl { display: block; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+
+    .inp, .sel, .txt {
+
+      width: 100%; padding: 6px 8px; border-radius: 4px;
+
+      border: 1px solid var(--border); background: var(--panel); color: var(--ink);
+
+      font-size: 11.5px; outline: none;
+
+    }
+
+    .inp:focus, .sel:focus, .txt:focus { border-color: var(--lime); }
+
+    .txt { resize: vertical; }
+
+    input[type="range"] { width: 100%; accent-color: var(--lime); cursor: pointer; }
+
+
+
+    .top-hdr { flex-shrink: 0; border-bottom: 1px solid var(--border-strong); background: var(--panel); z-index: 30; }
+
+    .hdr-row { padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .hdr-sub { padding: 6px 14px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-title { display: flex; align-items: baseline; gap: 8px; }
+
+    .brand-title h1 { font-size: 17px; line-height: 1; }
+
+    .brand-sub { font-size: 9px; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; margin-top: 2px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .pill { padding: 2px 7px; border-radius: 4px; background: var(--panel); border: 1px solid var(--border); font-size: 10px; }
+
+
+
+    .workspace { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+
+    @media (min-width: 1024px) { .workspace { flex-direction: row; overflow: hidden; } }
+
+
+
+    .stage-col { flex: 1; display: flex; flex-direction: column; min-height: 440px; min-width: 0; background: var(--bg); }
+
+    @media (min-width: 1024px) { .stage-col { width: 66%; height: 100%; min-height: 0; } }
+
+    .toolbar {
+
+      flex-shrink: 0; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--panel);
+
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+
+    }
+
+    .zoom-grp { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--bg); overflow: hidden; }
+
+    .zoom-grp button { border: none; background: transparent; color: var(--muted); padding: 5px 8px; cursor: pointer; font-weight: 700; font-size: 11px; }
+
+    .zoom-grp button:hover { color: var(--ink); }
+
+    .zoom-val { padding: 0 6px; font-size: 10px; color: var(--cyan); }
+
+
+
+    .helper-bar {
+
+      flex-shrink: 0; padding: 6px 14px; border-bottom: 1px solid var(--magenta); background: var(--panel-alt);
+
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px;
+
+    }
+
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--magenta); display: inline-block; }
+
+
+
+    .stage-scroll {
+
+      flex: 1; overflow: auto; display: flex; align-items: flex-start; justify-content: flex-start;
+
+      padding: 18px; min-height: 320px;
+
+    }
+
+    .stage-sizer { position: relative; flex-shrink: 0; width: 100%; max-width: 920px; margin: auto; }
+
+    .flatlay-wrap {
+
+      position: relative; display: block; width: 100%; line-height: 0;
+
+      border: 1px solid var(--border-strong); border-radius: 4px;
+
+      box-shadow: 6px 6px 0 var(--shadow); background: #09080d; touch-action: none;
+
+      overflow: hidden;
+
+    }
+
+    .flatlay-img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+
+    .flatlay-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; touch-action: none; overflow: visible; }
+
+
+
+    /* Authoring wireframe outlines */
+
+    .console-shape {
+
+      fill: rgba(122,231,255,.05); stroke: var(--cyan); stroke-width: 2; stroke-dasharray: 5 4;
+
+      stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; cursor: pointer;
+
+      transition: fill .14s, stroke .14s;
+
+    }
+
+    .console-shape:hover { fill: transparent; stroke: var(--lime); stroke-dasharray: none; stroke-width: 2.8; }
+
+    .console-shape.is-selected { fill: transparent; stroke: var(--magenta); stroke-dasharray: none; stroke-width: 3; }
+
+
+
+    /* Live Sim: zero overcast on hit shapes; 3D lift layer renders the clear object + glowing rim */
+
+    .sim-active .console-shape { fill: transparent; stroke: transparent; stroke-dasharray: none; }
+
+    .sim-active .console-shape:hover { fill: transparent; stroke: transparent; }
+
+    .sim-active .console-shape.is-selected { fill: transparent; stroke: transparent; }
+
+
+
+    /* 3D Lift Animation */
+
+    @keyframes liftPop {
+
+      0% { transform: translateY(0px) scale(1); }
+
+      100% { transform: translateY(var(--lift-y, -10px)) scale(var(--lift-s, 1.045)); }
+
+    }
+
+    @keyframes shadowPop {
+
+      0% { opacity: 0.15; transform: translateY(0px) scale(1); }
+
+      100% { opacity: 0.85; transform: translateY(var(--shd-y, 10px)) scale(0.985); }
+
+    }
+
+    .lift-anim { animation: liftPop 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .lift-shadow-anim { animation: shadowPop 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+
+
+    .mode-draw .flatlay-overlay { cursor: crosshair; }
+
+    .mode-draw .console-shape { pointer-events: none; opacity: .4; }
+
+    .vertex-handle { cursor: grab; }
+
+    .vertex-handle:active { cursor: grabbing; }
+
+    .mid-handle { cursor: copy; opacity: .88; }
+
+    .mid-handle:hover { opacity: 1; }
+
+
+
+    .hover-pill {
+
+      position: absolute; z-index: 30; pointer-events: none; padding: 4px 10px; border-radius: 4px;
+
+      background: var(--panel); border: 1px solid var(--lime); box-shadow: 3px 3px 0 var(--shadow);
+
+      font-size: 11px; white-space: nowrap;
+
+    }
+
+
+
+    .sidebar {
+
+      border-top: 1px solid var(--border-strong); background: var(--panel);
+
+      display: flex; flex-direction: column; min-height: 0;
+
+    }
+
+    @media (min-width: 1024px) {
+
+      .sidebar { width: 34%; height: 100%; border-top: none; border-left: 1px solid var(--border-strong); }
+
+    }
+
+    .tab-bar { flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border-strong); background: var(--bg); }
+
+    .side-tab {
+
+      padding: 10px 4px; border: none; border-bottom: 2px solid transparent; background: transparent;
+
+      color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; text-align: center;
+
+    }
+
+    .side-tab.active { border-bottom-color: var(--lime); color: var(--lime); background: var(--panel); }
+
+    .side-panel { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+
+    .card { padding: 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border-strong); display: flex; flex-direction: column; gap: 10px; }
+
+    .card-mag { border-color: var(--magenta); }
+
+    .card-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .sec-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+
+
+
+    .items-list {
+
+      border-radius: 6px; background: var(--bg); border: 1px solid var(--border-strong);
+
+      max-height: 180px; overflow-y: auto;
+
+    }
+
+    .item-btn {
+
+      width: 100%; padding: 8px 10px; border: none; border-bottom: 1px solid var(--border);
+
+      border-left: 4px solid transparent; background: transparent; color: var(--ink);
+
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+
+      text-align: left; cursor: pointer; font-size: 11px;
+
+    }
+
+    .item-btn:last-child { border-bottom: none; }
+
+    .item-btn:hover { background: var(--panel-alt); }
+
+    .item-btn.active { background: var(--panel-alt); border-left-color: var(--magenta); }
+
+    .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+
+
+    .log-box {
+
+      padding: 10px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border-strong);
+
+      font-size: 10px; color: var(--muted); max-height: 150px; overflow-y: auto;
+
+      white-space: pre-wrap; word-break: break-word; line-height: 1.5;
+
+    }
+
+    .prog-track { width: 100%; height: 8px; border-radius: 4px; background: var(--panel); border: 1px solid var(--border); overflow: hidden; }
+
+    .prog-fill { height: 100%; background: var(--lime); width: 0%; transition: width .2s; }
+
+    .err-banner { padding: 8px 10px; border-radius: 4px; border: 1px solid var(--magenta); background: var(--magenta-soft); color: var(--magenta); font-size: 10px; }
+
+
+
+    .modal { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: rgba(6,5,9,.96); }
+
+    .modal-hdr {
+
+      flex-shrink: 0; padding: 8px 14px; border-bottom: 1px solid var(--border-strong); background: var(--panel);
+
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+
+    }
+
+    .modal-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden; }
+
+    .preview-frame { width: 100%; height: 100%; border: 1px solid var(--border-strong); border-radius: 6px; background: #09080d; transition: width .2s; }
+
+
+
+    .toast {
+
+      position: fixed; bottom: 18px; left: 50%; transform: translate(-50%, 10px); opacity: 0;
+
+      z-index: 90; pointer-events: none; padding: 8px 14px; border-radius: 4px;
+
+      border: 1px solid var(--lime); background: var(--panel); color: var(--lime);
+
+      font-size: 11px; font-weight: 700; box-shadow: 3px 3px 0 var(--shadow);
+
+      transition: opacity .18s, transform .18s;
+
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+
+    ::-webkit-scrollbar-track { background: var(--bg); }
+
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
 
   </style>
 
 </head>
 
-<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col font-mono halftone-bg selection:bg-lime selection:text-[#09080d]">
-
-
+<body>
 
   <!-- TOP CONSOLE HEADER -->
 
-  <header class="shrink-0 border-b border-borderStrong bg-panel/95 backdrop-blur-sm z-30">
+  <header class="top-hdr">
 
-    <div class="px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="hdr-row">
 
-      <div class="flex items-center gap-2.5">
+      <div class="brand">
 
-        <svg class="w-6 h-4 text-lime shrink-0" viewBox="0 0 48 28" fill="none" aria-hidden="true">
+        <svg width="24" height="16" viewBox="0 0 48 28" fill="none" style="color:var(--lime);flex-shrink:0;" aria-hidden="true">
 
           <path d="M2 14 C12 13, 18 8, 26 2 C22 10, 22 12, 46 14 C22 16, 22 18, 26 26 C18 20, 12 15, 2 14 Z" fill="currentColor" />
 
@@ -160,15 +466,15 @@
 
         <div>
 
-          <div class="flex items-baseline gap-2">
+          <div class="brand-title">
 
-            <h1 class="font-display text-base sm:text-lg font-extrabold text-ink leading-none">z3itq3ist</h1>
+            <h1 class="syne">z3itq3ist</h1>
 
-            <span class="font-serif italic text-sm text-magenta leading-none">studio.console</span>
+            <span class="serif" style="font-size:15px;color:var(--magenta);">studio.console</span>
 
           </div>
 
-          <p class="text-[9px] text-muted uppercase tracking-[0.16em]">MULTI-BAG AUTHORING // VISITOR PREVIEW SEPARATE</p>
+          <div class="brand-sub">MULTI-BAG AUTHORING // 3D LIFT + GLOWING RIM EDITION</div>
 
         </div>
 
@@ -176,15 +482,15 @@
 
 
 
-      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+      <div class="btn-row">
 
-        <button id="btn-open-preview" type="button" class="pop-btn px-3 py-1.5 rounded border border-lime bg-lime text-[#09080d] font-bold pop-shadow cursor-pointer">◉ LIVE GALLERY PREVIEW</button>
+        <button id="btn-open-preview" type="button" class="btn btn-lime">◉ LIVE GALLERY PREVIEW</button>
 
-        <button id="btn-top-gh-push" type="button" class="pop-btn px-2.5 py-1.5 rounded border border-magenta bg-magenta text-[#09080d] font-bold pop-shadow cursor-pointer">↑ PUSH GITHUB</button>
+        <button id="btn-top-gh-push" type="button" class="btn btn-mag">↑ PUSH GITHUB</button>
 
-        <button id="btn-top-pack" type="button" class="pop-btn px-2.5 py-1.5 rounded border border-cyan bg-bg text-cyan hover:bg-cyan hover:text-[#09080d] font-bold cursor-pointer">↓ DOWNLOAD PACK</button>
+        <button id="btn-top-pack" type="button" class="btn btn-cyn">↓ DOWNLOAD HTML</button>
 
-        <button id="btn-theme" type="button" class="pop-btn px-2.5 py-1.5 rounded border border-borderStrong bg-panelAlt text-ink font-bold cursor-pointer">◐ RISO</button>
+        <button id="btn-theme" type="button" class="btn">◐ RISO</button>
 
       </div>
 
@@ -192,23 +498,23 @@
 
 
 
-    <div class="px-3 sm:px-4 py-1.5 border-t border-border bg-bg/90 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+    <div class="hdr-sub">
 
-      <div class="flex flex-wrap items-center gap-1.5">
+      <div class="btn-row">
 
-        <span class="text-[10px] text-muted uppercase tracking-wider mr-1">BAGS:</span>
+        <span style="font-size:10px;color:var(--muted);margin-right:2px;">BAGS:</span>
 
-        <div id="bag-switcher" class="flex flex-wrap items-center gap-1.5"></div>
+        <div id="bag-switcher" class="btn-row"></div>
 
-        <button id="btn-new-bag" type="button" class="px-2 py-0.5 rounded border border-dashed border-lime text-lime hover:bg-lime hover:text-[#09080d] font-bold cursor-pointer">+ New Bag</button>
+        <button id="btn-new-bag" type="button" class="btn btn-sm btn-dashed">+ New Bag</button>
 
       </div>
 
-      <div class="flex items-center gap-2 text-[10px] text-muted">
+      <div class="btn-row" style="font-size:10px;">
 
-        <span id="stage-dims" class="px-1.5 py-0.5 rounded bg-panel border border-border text-cyan">1000×625</span>
+        <span id="stage-dims" class="pill" style="color:var(--cyan);">1000×625</span>
 
-        <span id="autosave-badge" class="text-lime">● DRAFT SAVED</span>
+        <span id="autosave-badge" style="color:var(--lime);font-weight:700;">● READY</span>
 
       </div>
 
@@ -220,55 +526,49 @@
 
   <!-- MAIN WORKSPACE -->
 
-  <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden">
-
-
+  <div class="workspace">
 
     <!-- LEFT: AUTHORING WORKBENCH STAGE -->
 
-    <main class="lg:w-[66%] shrink-0 lg:shrink lg:h-full flex flex-col min-h-0 bg-bg/50">
+    <main class="stage-col">
 
-      <div class="shrink-0 px-3 sm:px-4 py-2 border-b border-border bg-panel/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="toolbar">
 
-        <div class="flex flex-wrap items-center gap-1">
+        <div class="btn-row">
 
-          <button data-mode="select" type="button" class="tool-btn px-2.5 py-1 rounded border cursor-pointer" title="Select objects [S]">↖ Select</button>
+          <button data-mode="select" type="button" class="btn tool-btn" title="Select objects [S]">↖ Select</button>
 
-          <button data-mode="trace" type="button" class="tool-btn px-2.5 py-1 rounded border cursor-pointer" title="Click points to trace [T]">+ Trace</button>
+          <button data-mode="trace" type="button" class="btn tool-btn" title="Click points to trace [T]">+ Trace</button>
 
-          <button data-mode="lasso" type="button" class="tool-btn px-2.5 py-1 rounded border cursor-pointer" title="Freehand brush [B]">✎ Lasso</button>
+          <button data-mode="lasso" type="button" class="btn tool-btn" title="Freehand brush [B]">✎ Lasso</button>
 
-          <button data-mode="oval" type="button" class="tool-btn px-2.5 py-1 rounded border cursor-pointer" title="Smooth oval / Hold Shift for circle [O]">⬭ Oval</button>
+          <button data-mode="oval" type="button" class="btn tool-btn" title="Oval / Hold Shift for circle [O]">⬭ Oval</button>
 
-          <button data-mode="edit" type="button" class="tool-btn px-2.5 py-1 rounded border cursor-pointer" title="Drag vertices & midpoints [E]">◈ Edit Pts</button>
+          <button data-mode="edit" type="button" class="btn tool-btn" title="Drag vertices & midpoints [E]">◈ Edit Pts</button>
 
         </div>
 
 
 
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div class="btn-row">
 
-          <button id="btn-live-sim" type="button" class="px-2 py-1 rounded border border-borderStrong bg-bg text-muted hover:text-ink cursor-pointer" title="Preview Spotlight + 45° Leader Line [V]">[V] Live Sim</button>
+          <button id="btn-live-sim" type="button" class="btn btn-muted" title="Preview 3D Lift + Glowing Rim + Dimmed Background [V]">[V] Live Sim</button>
 
-          <div class="inline-flex items-center border border-borderStrong rounded bg-bg overflow-hidden">
+          <div class="zoom-grp">
 
-            <button id="btn-zoom-out" type="button" class="px-2 py-1 text-muted hover:text-ink cursor-pointer" aria-label="Zoom out">−</button>
+            <button id="btn-zoom-out" type="button" aria-label="Zoom out">−</button>
 
-            <span id="zoom-readout" class="px-1.5 text-[10px] text-cyan">100%</span>
+            <span id="zoom-readout" class="zoom-val">100%</span>
 
-            <button id="btn-zoom-in" type="button" class="px-2 py-1 text-muted hover:text-ink cursor-pointer" aria-label="Zoom in">+</button>
+            <button id="btn-zoom-in" type="button" aria-label="Zoom in">+</button>
 
-            <button id="btn-zoom-reset" type="button" class="px-1.5 py-1 border-l border-border text-[10px] text-muted hover:text-lime cursor-pointer">1:1</button>
+            <button id="btn-zoom-reset" type="button" style="border-left:1px solid var(--border);font-size:10px;">1:1</button>
 
           </div>
 
-          <label for="bag-photo-input" class="px-2.5 py-1 rounded border border-cyan bg-bg text-cyan hover:bg-cyan hover:text-[#09080d] font-bold cursor-pointer">
+          <button id="btn-upload-photo" type="button" class="btn btn-cyn">↑ Photo</button>
 
-            ↑ Photo
-
-            <input id="bag-photo-input" type="file" accept="image/*" class="hidden" />
-
-          </label>
+          <input id="bag-photo-input" type="file" accept="image/*" style="display:none;" />
 
         </div>
 
@@ -278,29 +578,29 @@
 
       <!-- Contextual Mode Helper Bar -->
 
-      <div id="mode-helper" class="hidden shrink-0 px-3 sm:px-4 py-1.5 border-b border-magenta bg-panelAlt flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div id="mode-helper" class="helper-bar hidden">
 
-        <div class="flex items-center gap-2">
+        <div class="btn-row">
 
-          <span class="w-2 h-2 rounded-full bg-magenta animate-pulse"></span>
+          <span class="pulse-dot"></span>
 
-          <span id="helper-text" class="text-ink">Click around object edges...</span>
+          <span id="helper-text">Click around object edges...</span>
 
-          <span id="helper-count" class="px-1.5 py-0.5 rounded bg-bg border border-borderStrong text-lime text-[10px]">0 pts</span>
+          <span id="helper-count" class="pill" style="color:var(--lime);">0 pts</span>
 
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div class="btn-row">
 
-          <button id="btn-helper-smooth" type="button" class="hidden px-2 py-0.5 rounded border border-cyan bg-bg text-cyan hover:bg-cyan hover:text-[#09080d] font-bold cursor-pointer">〜 Smooth</button>
+          <button id="btn-helper-smooth" type="button" class="btn btn-sm btn-cyn hidden">〜 Smooth</button>
 
-          <button id="btn-helper-simplify" type="button" class="hidden px-2 py-0.5 rounded border border-borderStrong bg-bg text-ink hover:border-lime cursor-pointer">Simplify</button>
+          <button id="btn-helper-simplify" type="button" class="btn btn-sm hidden">Simplify</button>
 
-          <button id="btn-helper-undo" type="button" class="px-2 py-0.5 rounded border border-borderStrong bg-bg text-muted hover:text-ink cursor-pointer">Undo</button>
+          <button id="btn-helper-undo" type="button" class="btn btn-sm btn-muted">Undo</button>
 
-          <button id="btn-helper-finish" type="button" class="hidden px-2.5 py-0.5 rounded border border-lime bg-lime text-[#09080d] font-bold cursor-pointer">Finish Shape</button>
+          <button id="btn-helper-finish" type="button" class="btn btn-sm btn-lime hidden">Finish Shape</button>
 
-          <button id="btn-helper-done" type="button" class="px-2 py-0.5 rounded border border-borderStrong bg-bg text-muted hover:text-ink cursor-pointer">Done</button>
+          <button id="btn-helper-done" type="button" class="btn btn-sm btn-muted">Done</button>
 
         </div>
 
@@ -308,13 +608,13 @@
 
 
 
-      <!-- Scrollable Stage Viewport -->
+      <!-- Scrollable Stage -->
 
-      <div id="stage-scroll" class="flex-1 stage-scroll p-4 sm:p-6 min-h-[340px]">
+      <div id="stage-scroll" class="stage-scroll">
 
-        <div id="stage-sizer" class="relative shrink-0 w-full max-w-[920px] m-auto">
+        <div id="stage-sizer" class="stage-sizer">
 
-          <div id="flatlay-wrap" class="flatlay-wrap w-full rounded">
+          <div id="flatlay-wrap" class="flatlay-wrap">
 
             <img id="stage-img" class="flatlay-img" alt="Active bag flat-lay" />
 
@@ -322,35 +622,87 @@
 
               <defs>
 
-                <mask id="sim-spot-mask">
+                <filter id="sim-glow-lime" x="-25%" y="-25%" width="150%" height="150%">
 
-                  <rect id="sim-mask-bg" x="0" y="0" width="1000" height="625" fill="white" />
+                  <feGaussianBlur stdDeviation="4.5" result="b1" />
 
-                  <g id="sim-mask-cutout"></g>
+                  <feGaussianBlur stdDeviation="10" result="b2" />
 
-                </mask>
+                  <feMerge>
+
+                    <feMergeNode in="b2" />
+
+                    <feMergeNode in="b1" />
+
+                    <feMergeNode in="SourceGraphic" />
+
+                  </feMerge>
+
+                </filter>
+
+                <filter id="sim-glow-mag" x="-25%" y="-25%" width="150%" height="150%">
+
+                  <feGaussianBlur stdDeviation="5" result="b1" />
+
+                  <feGaussianBlur stdDeviation="12" result="b2" />
+
+                  <feMerge>
+
+                    <feMergeNode in="b2" />
+
+                    <feMergeNode in="b1" />
+
+                    <feMergeNode in="SourceGraphic" />
+
+                  </feMerge>
+
+                </filter>
+
+                <filter id="sim-shadow-blur" x="-30%" y="-30%" width="160%" height="160%">
+
+                  <feGaussianBlur stdDeviation="11" />
+
+                </filter>
+
+                <clipPath id="sim-lift-clip">
+
+                  <path id="sim-lift-clip-path" d="" />
+
+                </clipPath>
 
               </defs>
 
               <rect id="stage-bg-rect" x="0" y="0" width="1000" height="625" fill="transparent" />
 
-              <rect id="sim-spot-rect" x="0" y="0" width="1000" height="625" fill="var(--spot-fill)" mask="url(#sim-spot-mask)" pointer-events="none" opacity="0" style="transition:opacity 180ms ease;" />
+              <!-- Background dimmer (covers base photo uniformly; lifted object sits crisp & bright on top) -->
+
+              <rect id="sim-spot-rect" x="0" y="0" width="1000" height="625" fill="var(--spot-fill)" pointer-events="none" opacity="0" style="transition:opacity 200ms ease;" />
+
+              <!-- 3D Lifted Clipped Object + Cast Shadow + Glowing Rim -->
+
+              <g id="sim-lift-layer" pointer-events="none"></g>
+
+              <!-- Interactive Hit Shapes Layer -->
 
               <g id="shapes-layer"></g>
 
+              <!-- 45° Leader Line -->
+
               <g id="sim-leader-layer" pointer-events="none"></g>
+
+              <!-- Active Trace / Lasso / Oval / Vertex Handles -->
 
               <g id="editor-layer"></g>
 
             </svg>
 
-            <div id="stage-hover-pill" class="hidden absolute z-30 pointer-events-none px-2.5 py-1 rounded bg-panel border border-lime pop-shadow text-[11px] whitespace-nowrap">
+            <div id="stage-hover-pill" class="hover-pill hidden">
 
-              <span class="text-lime font-bold">✦</span>
+              <span style="color:var(--lime);font-weight:700;">✦</span>
 
-              <span id="pill-name" class="font-bold text-ink ml-1"></span>
+              <span id="pill-name" style="font-weight:700;margin-left:4px;"></span>
 
-              <span id="pill-wt" class="text-lime ml-1.5 text-[10px]"></span>
+              <span id="pill-wt" style="color:var(--lime);margin-left:6px;font-size:10px;"></span>
 
             </div>
 
@@ -366,17 +718,17 @@
 
     <!-- RIGHT: 4-TAB CONSOLE SIDEBAR -->
 
-    <aside class="lg:w-[34%] lg:h-full border-t lg:border-t-0 lg:border-l border-borderStrong bg-panel flex flex-col min-h-0">
+    <aside class="sidebar">
 
-      <div class="shrink-0 grid grid-cols-4 border-b border-borderStrong bg-bg text-[10px] font-bold">
+      <div class="tab-bar">
 
-        <button data-tab="bag" type="button" class="side-tab py-2.5 text-center border-b-2 cursor-pointer">BAG &amp; ITEMS</button>
+        <button data-tab="bag" type="button" class="side-tab active">BAG &amp; ITEMS</button>
 
-        <button data-tab="retired" type="button" class="side-tab py-2.5 text-center border-b-2 cursor-pointer">RETIRED</button>
+        <button data-tab="retired" type="button" class="side-tab">RETIRED</button>
 
-        <button data-tab="github" type="button" class="side-tab py-2.5 text-center border-b-2 cursor-pointer">GITHUB PUSH</button>
+        <button data-tab="github" type="button" class="side-tab">GITHUB PUSH</button>
 
-        <button data-tab="site" type="button" class="side-tab py-2.5 text-center border-b-2 cursor-pointer">SITE &amp; JSON</button>
+        <button data-tab="site" type="button" class="side-tab">SITE &amp; JSON</button>
 
       </div>
 
@@ -384,173 +736,107 @@
 
       <!-- TAB 1: BAG & ITEMS -->
 
-      <div id="tab-bag" class="side-panel flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+      <div id="tab-bag" class="side-panel">
 
-        <div class="p-3 rounded bg-bg border border-borderStrong space-y-2.5">
+        <div class="card">
 
-          <div class="flex items-center justify-between gap-2">
+          <div class="card-hdr">
 
-            <span class="text-[10px] text-lime font-bold uppercase tracking-wider">ACTIVE KIT</span>
+            <span class="sec-title" style="color:var(--lime);">ACTIVE KIT</span>
 
-            <div class="flex items-center gap-1 text-[10px]">
+            <div class="btn-row">
 
-              <button id="btn-bag-up" type="button" class="px-1.5 py-0.5 rounded border border-border text-muted hover:text-ink cursor-pointer" title="Move bag earlier">↑</button>
+              <button id="btn-bag-up" type="button" class="btn btn-sm btn-muted" title="Move earlier">↑</button>
 
-              <button id="btn-bag-down" type="button" class="px-1.5 py-0.5 rounded border border-border text-muted hover:text-ink cursor-pointer" title="Move bag later">↓</button>
+              <button id="btn-bag-down" type="button" class="btn btn-sm btn-muted" title="Move later">↓</button>
 
-              <button id="btn-bag-dup" type="button" class="px-1.5 py-0.5 rounded border border-border text-cyan hover:border-cyan cursor-pointer">Dup</button>
+              <button id="btn-bag-dup" type="button" class="btn btn-sm btn-cyn">Dup</button>
 
-              <button id="btn-bag-del" type="button" class="px-1.5 py-0.5 rounded border border-border text-magenta hover:border-magenta cursor-pointer">Del</button>
-
-            </div>
-
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-
-            <div>
-
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Bag Title</label>
-
-              <input id="bag-title" type="text" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-lime" />
-
-            </div>
-
-            <div>
-
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Tag Badge</label>
-
-              <input id="bag-tag" type="text" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-lime" />
+              <button id="btn-bag-del" type="button" class="btn btn-sm btn-danger">Del</button>
 
             </div>
 
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid-2">
 
-            <div>
+            <div><label class="field-lbl">Bag Title</label><input id="bag-title" type="text" class="inp" /></div>
 
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">File Slug (.webp)</label>
+            <div><label class="field-lbl">Tag Badge</label><input id="bag-tag" type="text" class="inp" /></div>
 
-              <input id="bag-slug" type="text" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-cyan focus:outline-none focus:border-cyan" />
+          </div>
 
-            </div>
+          <div class="grid-2">
 
-            <div class="flex flex-col justify-end">
+            <div><label class="field-lbl">File Slug (.webp)</label><input id="bag-slug" type="text" class="inp" style="color:var(--cyan);" /></div>
 
-              <div id="bag-weight-pill" class="px-2 py-1.5 rounded bg-panelAlt border border-border text-[10px] text-lime font-bold text-center">0 items · 0g</div>
+            <div style="display:flex;align-items:flex-end;">
+
+              <div id="bag-weight-pill" class="pill" style="width:100%;text-align:center;padding:7px;color:var(--lime);font-weight:700;background:var(--panel-alt);">0 items · 0g</div>
 
             </div>
 
           </div>
 
-          <div>
-
-            <label class="block text-[9.5px] text-muted uppercase mb-0.5">Gallery Caption</label>
-
-            <input id="bag-caption" type="text" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-lime" />
-
-          </div>
+          <div><label class="field-lbl">Gallery Caption</label><input id="bag-caption" type="text" class="inp" /></div>
 
         </div>
 
 
 
-        <div class="space-y-1.5">
+        <div>
 
-          <div class="flex items-center justify-between">
+          <div class="card-hdr" style="margin-bottom:6px;">
 
-            <span class="text-[10px] text-muted uppercase tracking-wider">TRACED OBJECTS</span>
+            <span class="sec-title" style="color:var(--muted);">TRACED OBJECTS</span>
 
-            <span class="text-[10px] text-muted">Click to edit</span>
+            <span style="font-size:10px;color:var(--muted);">Click to edit</span>
 
           </div>
 
-          <div id="items-list" class="rounded bg-bg border border-borderStrong divide-y divide-border max-h-44 overflow-y-auto"></div>
+          <div id="items-list" class="items-list"></div>
 
         </div>
 
 
 
-        <div id="item-editor-box" class="p-3 rounded bg-bg border border-magenta/70 space-y-2.5">
+        <div id="item-editor-box" class="card card-mag">
 
-          <div class="flex items-center justify-between">
+          <div class="card-hdr">
 
-            <span class="text-[10px] text-magenta font-bold uppercase tracking-wider">SELECTED OBJECT</span>
+            <span class="sec-title" style="color:var(--magenta);">SELECTED OBJECT</span>
 
-            <div class="flex items-center gap-1.5">
+            <div class="btn-row">
 
-              <button id="btn-item-smooth" type="button" class="px-2 py-0.5 rounded border border-cyan text-[10px] text-cyan hover:bg-cyan hover:text-[#09080d] font-bold cursor-pointer">〜 Smooth</button>
+              <button id="btn-item-smooth" type="button" class="btn btn-sm btn-cyn">〜 Smooth</button>
 
-              <button id="btn-item-delete" type="button" class="px-2 py-0.5 rounded border border-magenta/60 text-[10px] text-magenta hover:bg-magenta hover:text-[#09080d] cursor-pointer">Delete</button>
-
-            </div>
-
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-
-            <div class="col-span-2">
-
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Name</label>
-
-              <input id="ed-label" type="text" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-magenta" />
-
-            </div>
-
-            <div>
-
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Code</label>
-
-              <input id="ed-code" type="text" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-lime focus:outline-none focus:border-magenta" />
+              <button id="btn-item-delete" type="button" class="btn btn-sm btn-danger">Delete</button>
 
             </div>
 
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid-2-1">
 
-            <div>
+            <div><label class="field-lbl">Name</label><input id="ed-label" type="text" class="inp" /></div>
 
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Tag</label>
-
-              <input id="ed-tag" type="text" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-magenta" />
-
-            </div>
-
-            <div>
-
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Weight (g)</label>
-
-              <input id="ed-weight" type="number" min="0" max="20000" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-magenta" />
-
-            </div>
-
-            <div>
-
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Owned</label>
-
-              <input id="ed-years" type="text" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-magenta" />
-
-            </div>
+            <div><label class="field-lbl">Code</label><input id="ed-code" type="text" class="inp" style="color:var(--lime);" /></div>
 
           </div>
 
-          <div>
+          <div class="grid-3">
 
-            <label class="block text-[9.5px] text-muted uppercase mb-0.5">Loadout Tags (comma-separated)</label>
+            <div><label class="field-lbl">Tag</label><input id="ed-tag" type="text" class="inp" /></div>
 
-            <input id="ed-loadouts" type="text" placeholder="CORE, SHIFT, RAINY" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-cyan focus:outline-none focus:border-magenta" />
+            <div><label class="field-lbl">Weight (g)</label><input id="ed-weight" type="number" min="0" max="20000" class="inp" /></div>
 
-          </div>
-
-          <div>
-
-            <label class="block text-[9.5px] text-muted uppercase mb-0.5">Field Note</label>
-
-            <textarea id="ed-note" rows="3" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-magenta resize-y"></textarea>
+            <div><label class="field-lbl">Owned</label><input id="ed-years" type="text" class="inp" /></div>
 
           </div>
+
+          <div><label class="field-lbl">Loadout Tags (comma-separated)</label><input id="ed-loadouts" type="text" placeholder="CORE, SHIFT" class="inp" style="color:var(--cyan);" /></div>
+
+          <div><label class="field-lbl">Field Note</label><textarea id="ed-note" rows="3" class="txt"></textarea></div>
 
         </div>
 
@@ -560,35 +846,35 @@
 
       <!-- TAB 2: RETIRED -->
 
-      <div id="tab-retired" class="side-panel hidden flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+      <div id="tab-retired" class="side-panel hidden">
 
-        <form id="retired-form" class="p-3 rounded bg-bg border border-borderStrong space-y-2.5">
+        <form id="retired-form" class="card">
 
-          <div class="text-[10px] text-lime font-bold uppercase tracking-wider">+ LOG RETIRED GEAR</div>
+          <div class="sec-title" style="color:var(--lime);">+ LOG RETIRED GEAR</div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid-2">
 
-            <input id="ret-name" required type="text" placeholder="Item name *" class="px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-lime" />
+            <input id="ret-name" required type="text" placeholder="Item name *" class="inp" />
 
-            <input id="ret-saved" type="text" placeholder="Weight saved (e.g. 120g)" class="px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-lime" />
-
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-
-            <input id="ret-replaced" type="text" placeholder="Replaced by..." class="px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-lime" />
-
-            <input id="ret-date" type="text" placeholder="Date (e.g. Nov 2026)" class="px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-lime" />
+            <input id="ret-saved" type="text" placeholder="Weight saved (e.g. 120g)" class="inp" />
 
           </div>
 
-          <textarea id="ret-reason" rows="2" placeholder="Why it was retired..." class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-lime resize-y"></textarea>
+          <div class="grid-2">
 
-          <button type="submit" class="pop-btn w-full py-1.5 rounded border border-lime bg-lime text-[#09080d] font-bold pop-shadow cursor-pointer">+ Add to Retired Archive</button>
+            <input id="ret-replaced" type="text" placeholder="Replaced by..." class="inp" />
+
+            <input id="ret-date" type="text" placeholder="Date (e.g. Nov 2026)" class="inp" />
+
+          </div>
+
+          <textarea id="ret-reason" rows="2" placeholder="Why it was retired..." class="txt"></textarea>
+
+          <button type="submit" class="btn btn-lime btn-full">+ Add to Retired Archive</button>
 
         </form>
 
-        <div id="retired-list" class="space-y-2.5"></div>
+        <div id="retired-list" style="display:flex;flex-direction:column;gap:8px;"></div>
 
       </div>
 
@@ -596,121 +882,97 @@
 
       <!-- TAB 3: GITHUB PUSH -->
 
-      <div id="tab-github" class="side-panel hidden flex-1 overflow-y-auto p-4 space-y-3.5 text-xs">
+      <div id="tab-github" class="side-panel hidden">
 
-        <div class="p-3 rounded bg-bg border border-borderStrong space-y-2.5">
+        <div class="card">
 
-          <div class="flex items-center justify-between">
+          <div class="card-hdr">
 
-            <span class="text-[10px] text-magenta font-bold uppercase tracking-wider">GITHUB CONTENTS API</span>
+            <span class="sec-title" style="color:var(--magenta);">GITHUB CONTENTS API</span>
 
-            <span id="gh-status" class="text-[10px] text-muted">IDLE</span>
-
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-
-            <div>
-
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Owner</label>
-
-              <input id="gh-owner" type="text" placeholder="username" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-magenta" />
-
-            </div>
-
-            <div>
-
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Repository</label>
-
-              <input id="gh-repo" type="text" placeholder="my-site" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-magenta" />
-
-            </div>
+            <span id="gh-status" style="font-size:10px;color:var(--muted);">IDLE</span>
 
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid-2">
 
-            <div>
+            <div><label class="field-lbl">Owner</label><input id="gh-owner" type="text" placeholder="username" class="inp" /></div>
 
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Branch</label>
+            <div><label class="field-lbl">Repository</label><input id="gh-repo" type="text" placeholder="my-site" class="inp" /></div>
 
-              <input id="gh-branch" type="text" value="main" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-magenta" />
+          </div>
 
-            </div>
+          <div class="grid-2">
 
-            <div>
+            <div><label class="field-lbl">Branch</label><input id="gh-branch" type="text" value="main" class="inp" /></div>
 
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">HTML File Path</label>
-
-              <input id="gh-path" type="text" value="bag.html" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-cyan focus:outline-none focus:border-magenta" />
-
-            </div>
+            <div><label class="field-lbl">HTML File Path</label><input id="gh-path" type="text" value="bag.html" class="inp" style="color:var(--cyan);" /></div>
 
           </div>
 
           <div>
 
-            <label class="block text-[9.5px] text-muted uppercase mb-0.5">Fine-Grained PAT (Contents: Read &amp; Write)</label>
+            <label class="field-lbl">Fine-Grained PAT (Contents: Read &amp; Write)</label>
 
-            <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-lime focus:outline-none focus:border-magenta" />
+            <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" class="inp" style="color:var(--lime);" />
 
           </div>
 
-          <label class="flex items-center gap-2 text-[10px] text-muted cursor-pointer">
+          <label style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);cursor:pointer;">
 
-            <input id="gh-remember" type="checkbox" class="accent-lime" />
+            <input id="gh-remember" type="checkbox" />
 
             <span>Remember token on this device (localStorage)</span>
 
           </label>
 
-          <div class="pt-2 border-t border-border space-y-2">
+          <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:8px;">
 
             <div>
 
-              <div class="flex justify-between text-[10px] text-muted"><span>WebP Quality</span><span id="webp-q-lbl" class="text-lime font-bold">84%</span></div>
+              <div class="card-hdr" style="font-size:10px;color:var(--muted);"><span>WebP Quality</span><span id="webp-q-lbl" style="color:var(--lime);font-weight:700;">84%</span></div>
 
-              <input id="webp-q" type="range" min="50" max="95" value="84" class="w-full" />
+              <input id="webp-q" type="range" min="50" max="95" value="84" />
 
             </div>
 
             <div>
 
-              <div class="flex justify-between text-[10px] text-muted"><span>Max Photo Width</span><span id="webp-w-lbl" class="text-cyan font-bold">1800px</span></div>
+              <div class="card-hdr" style="font-size:10px;color:var(--muted);"><span>Max Photo Width</span><span id="webp-w-lbl" style="color:var(--cyan);font-weight:700;">1800px</span></div>
 
-              <input id="webp-w" type="range" min="800" max="2400" step="100" value="1800" class="w-full" />
+              <input id="webp-w" type="range" min="800" max="2400" step="100" value="1800" />
 
             </div>
 
           </div>
 
-          <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="grid-2">
 
-            <button id="btn-gh-test" type="button" class="pop-btn py-1.5 rounded border border-borderStrong bg-panelAlt text-ink hover:border-cyan cursor-pointer">Test Connection</button>
+            <button id="btn-gh-test" type="button" class="btn">Test Connection</button>
 
-            <button id="btn-gh-pull" type="button" class="pop-btn py-1.5 rounded border border-cyan bg-bg text-cyan hover:bg-cyan hover:text-[#09080d] font-bold cursor-pointer">↓ Pull Sync JSON</button>
-
-          </div>
-
-          <button id="btn-gh-publish" type="button" class="pop-btn w-full py-2 rounded border border-magenta bg-magenta text-[#09080d] font-bold pop-shadow cursor-pointer">↑ PUBLISH DIRECTLY TO GITHUB</button>
-
-          <div id="gh-prog-wrap" class="hidden space-y-1">
-
-            <div class="w-full h-2 rounded bg-panel border border-border overflow-hidden"><div id="gh-prog-bar" class="h-full bg-lime transition-all duration-200" style="width:0%"></div></div>
-
-            <div id="gh-prog-lbl" class="text-[10px] text-cyan truncate"></div>
+            <button id="btn-gh-pull" type="button" class="btn btn-cyn">↓ Pull Sync JSON</button>
 
           </div>
 
-          <a id="gh-live-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden block w-full py-1.5 text-center rounded border border-lime bg-panelAlt text-lime font-bold hover:bg-lime hover:text-[#09080d]">↗ OPEN LIVE GITHUB PAGES SITE</a>
+          <button id="btn-gh-publish" type="button" class="btn btn-mag btn-full">↑ PUBLISH DIRECTLY TO GITHUB</button>
+
+          <div id="gh-prog-wrap" class="hidden" style="display:flex;flex-direction:column;gap:4px;">
+
+            <div class="prog-track"><div id="gh-prog-bar" class="prog-fill"></div></div>
+
+            <div id="gh-prog-lbl" class="trunc" style="font-size:10px;color:var(--cyan);"></div>
+
+          </div>
+
+          <a id="gh-live-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-lime btn-full hidden" style="text-decoration:none;">↗ OPEN LIVE GITHUB PAGES SITE</a>
 
         </div>
 
-        <div class="space-y-1">
+        <div>
 
-          <div class="text-[10px] text-muted uppercase tracking-wider">PUBLISH_LOG</div>
+          <div class="sec-title" style="color:var(--muted);margin-bottom:5px;">PUBLISH_LOG</div>
 
-          <pre id="gh-log" class="p-2.5 rounded bg-bg border border-borderStrong text-[10px] text-muted max-h-40 overflow-y-auto whitespace-pre-wrap leading-relaxed">Ready. Configure repo + PAT to publish bag.html, auto-.webp photos &amp; bags-data.json.</pre>
+          <pre id="gh-log" class="log-box">Ready. Configure repo + PAT to publish bag.html, auto-.webp photos &amp; bags-data.json.</pre>
 
         </div>
 
@@ -720,35 +982,23 @@
 
       <!-- TAB 4: SITE & JSON -->
 
-      <div id="tab-site" class="side-panel hidden flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+      <div id="tab-site" class="side-panel hidden">
 
-        <div class="p-3 rounded bg-bg border border-borderStrong space-y-2.5">
+        <div class="card">
 
-          <div class="text-[10px] text-lime font-bold uppercase tracking-wider">VISITOR SITE SETTINGS</div>
+          <div class="sec-title" style="color:var(--lime);">VISITOR SITE SETTINGS</div>
 
-          <div>
+          <div><label class="field-lbl">Site Title</label><input id="site-title" type="text" class="inp" /></div>
 
-            <label class="block text-[9.5px] text-muted uppercase mb-0.5">Site Title</label>
+          <div><label class="field-lbl">Gallery Subtitle</label><input id="site-subtitle" type="text" class="inp" /></div>
 
-            <input id="site-title" type="text" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-lime" />
-
-          </div>
-
-          <div>
-
-            <label class="block text-[9.5px] text-muted uppercase mb-0.5">Gallery Subtitle</label>
-
-            <input id="site-subtitle" type="text" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink focus:outline-none focus:border-lime" />
-
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid-2">
 
             <div>
 
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Visitor Default Theme</label>
+              <label class="field-lbl">Default Theme</label>
 
-              <select id="site-theme" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink">
+              <select id="site-theme" class="sel">
 
                 <option value="void">VOID SIGIL (Dark)</option>
 
@@ -760,13 +1010,13 @@
 
             <div>
 
-              <label class="block text-[9.5px] text-muted uppercase mb-0.5">Download Pack Mode</label>
+              <label class="field-lbl">Download Mode</label>
 
-              <select id="site-export-mode" class="w-full px-2 py-1.5 rounded bg-panel border border-border text-ink">
+              <select id="site-export-mode" class="sel">
+
+                <option value="embedded">Single Offline HTML</option>
 
                 <option value="external">GitHub Pack (.webp)</option>
-
-                <option value="embedded">Single Offline File</option>
 
               </select>
 
@@ -778,37 +1028,37 @@
 
 
 
-        <div class="p-3 rounded bg-bg border border-borderStrong space-y-2">
+        <div class="card">
 
-          <div class="flex items-center justify-between">
+          <div class="card-hdr">
 
-            <span class="text-[10px] text-cyan font-bold uppercase tracking-wider">RISO WASH SHADER LAB</span>
+            <span class="sec-title" style="color:var(--cyan);">RISO WASH SHADER LAB</span>
 
-            <button id="btn-shader-reset" type="button" class="text-[10px] text-muted hover:text-lime cursor-pointer">Reset</button>
-
-          </div>
-
-          <div>
-
-            <div class="flex justify-between text-[10px] text-muted"><span>Saturation</span><span id="sh-sat-lbl" class="text-lime">135%</span></div>
-
-            <input id="sh-sat" type="range" min="70" max="200" value="135" class="w-full" />
+            <button id="btn-shader-reset" type="button" class="btn btn-sm btn-muted">Reset</button>
 
           </div>
 
           <div>
 
-            <div class="flex justify-between text-[10px] text-muted"><span>Contrast</span><span id="sh-con-lbl" class="text-lime">114%</span></div>
+            <div class="card-hdr" style="font-size:10px;color:var(--muted);"><span>Saturation</span><span id="sh-sat-lbl" style="color:var(--lime);">135%</span></div>
 
-            <input id="sh-con" type="range" min="80" max="160" value="114" class="w-full" />
+            <input id="sh-sat" type="range" min="70" max="200" value="135" />
 
           </div>
 
           <div>
 
-            <div class="flex justify-between text-[10px] text-muted"><span>Hue Shift</span><span id="sh-hue-lbl" class="text-lime">-12°</span></div>
+            <div class="card-hdr" style="font-size:10px;color:var(--muted);"><span>Contrast</span><span id="sh-con-lbl" style="color:var(--lime);">114%</span></div>
 
-            <input id="sh-hue" type="range" min="-45" max="45" value="-12" class="w-full" />
+            <input id="sh-con" type="range" min="80" max="160" value="114" />
+
+          </div>
+
+          <div>
+
+            <div class="card-hdr" style="font-size:10px;color:var(--muted);"><span>Hue Shift</span><span id="sh-hue-lbl" style="color:var(--lime);">-12°</span></div>
+
+            <input id="sh-hue" type="range" min="-45" max="45" value="-12" />
 
           </div>
 
@@ -816,53 +1066,53 @@
 
 
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid-2">
 
-          <button id="btn-dl-pack" type="button" class="pop-btn py-2 rounded border border-lime bg-lime text-[#09080d] font-bold pop-shadow cursor-pointer">↓ Download Pack</button>
+          <button id="btn-dl-pack" type="button" class="btn btn-lime">↓ Download bag.html</button>
 
-          <button id="btn-dl-webp" type="button" class="pop-btn py-2 rounded border border-cyan bg-bg text-cyan hover:bg-cyan hover:text-[#09080d] font-bold cursor-pointer">↓ Active .webp</button>
+          <button id="btn-dl-webp" type="button" class="btn btn-cyn">↓ Active .webp</button>
 
         </div>
 
 
 
-        <div class="p-3 rounded bg-bg border border-borderStrong space-y-2">
+        <div class="card">
 
-          <div class="flex items-center justify-between">
+          <div class="card-hdr">
 
-            <span class="text-[10px] text-magenta font-bold uppercase tracking-wider">SNAPSHOTS VAULT (10)</span>
+            <span class="sec-title" style="color:var(--magenta);">SNAPSHOTS VAULT (10)</span>
 
-            <button id="btn-save-snap" type="button" class="px-2 py-0.5 rounded border border-magenta text-[10px] text-magenta hover:bg-magenta hover:text-[#09080d] font-bold cursor-pointer">+ Save Slot</button>
+            <button id="btn-save-snap" type="button" class="btn btn-sm btn-danger">+ Save Slot</button>
 
           </div>
 
-          <div id="snaps-list" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+          <div id="snaps-list" style="display:flex;flex-direction:column;gap:6px;max-height:130px;overflow-y:auto;"></div>
 
         </div>
 
 
 
-        <div class="space-y-1.5">
+        <div style="display:flex;flex-direction:column;gap:6px;">
 
-          <div class="flex items-center justify-between">
+          <div class="card-hdr">
 
-            <span class="text-[10px] text-muted uppercase tracking-wider">RAW BAGS-DATA.JSON</span>
+            <span class="sec-title" style="color:var(--muted);">RAW BAGS-DATA.JSON</span>
 
-            <div class="flex items-center gap-1.5">
+            <div class="btn-row">
 
-              <button id="btn-copy-json" type="button" class="px-2 py-0.5 rounded border border-border text-[10px] text-cyan hover:border-cyan cursor-pointer">Copy</button>
+              <button id="btn-copy-json" type="button" class="btn btn-sm btn-cyn">Copy</button>
 
-              <button id="btn-apply-json" type="button" class="px-2 py-0.5 rounded border border-lime text-[10px] text-lime hover:bg-lime hover:text-[#09080d] font-bold cursor-pointer">Apply</button>
+              <button id="btn-apply-json" type="button" class="btn btn-sm btn-lime">Apply</button>
 
-              <button id="btn-reset-demo" type="button" class="px-2 py-0.5 rounded border border-magenta/60 text-[10px] text-magenta hover:bg-magenta hover:text-[#09080d] cursor-pointer">Reset Demo</button>
+              <button id="btn-reset-demo" type="button" class="btn btn-sm btn-danger">Reset Demo</button>
 
             </div>
 
           </div>
 
-          <div id="json-err" class="hidden px-2.5 py-1.5 rounded bg-magenta/15 border border-magenta text-magenta text-[10px]"></div>
+          <div id="json-err" class="err-banner hidden"></div>
 
-          <textarea id="raw-json" rows="7" spellcheck="false" class="w-full p-2.5 rounded bg-bg border border-borderStrong text-[10px] text-ink focus:outline-none focus:border-lime resize-y"></textarea>
+          <textarea id="raw-json" rows="7" spellcheck="false" class="txt" style="font-size:10px;background:var(--bg);"></textarea>
 
         </div>
 
@@ -876,43 +1126,43 @@
 
   <!-- ISOLATED VISITOR GALLERY PREVIEW MODAL -->
 
-  <div id="preview-modal" class="fixed inset-0 z-50 hidden flex-col bg-[#060509]/95 backdrop-blur-sm">
+  <div id="preview-modal" class="modal hidden">
 
-    <div class="shrink-0 px-4 py-2 border-b border-borderStrong bg-panel flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div class="modal-hdr">
 
-      <div class="flex items-center gap-2.5">
+      <div class="btn-row">
 
-        <span class="w-2 h-2 rounded-full bg-lime"></span>
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--lime);display:inline-block;"></span>
 
-        <span class="font-display font-extrabold text-ink">SEPARATE VISITOR PAGE PREVIEW</span>
+        <span class="syne" style="font-size:13px;">SEPARATE VISITOR PAGE PREVIEW</span>
 
-        <span class="hidden sm:inline text-[10px] text-muted">(Read-only standalone HTML — zero console code)</span>
+        <span style="font-size:10px;color:var(--muted);">(3D Lift + Glowing Rim — zero console code)</span>
 
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+      <div class="btn-row">
 
-        <div class="inline-flex border border-borderStrong rounded bg-bg overflow-hidden">
+        <div class="zoom-grp">
 
-          <button id="btn-vp-desk" type="button" class="px-2.5 py-1 bg-lime text-[#09080d] font-bold cursor-pointer">Desktop</button>
+          <button id="btn-vp-desk" type="button" style="background:var(--lime);color:#09080d;">Desktop</button>
 
-          <button id="btn-vp-mob" type="button" class="px-2.5 py-1 text-muted hover:text-ink cursor-pointer">Mobile 390px</button>
+          <button id="btn-vp-mob" type="button">Mobile 390px</button>
 
         </div>
 
-        <button id="btn-open-tab" type="button" class="pop-btn px-2.5 py-1 rounded border border-cyan bg-bg text-cyan hover:bg-cyan hover:text-[#09080d] font-bold cursor-pointer">↗ Open in New Tab</button>
+        <button id="btn-open-tab" type="button" class="btn btn-cyn">↗ Open Tab</button>
 
-        <button id="btn-prev-dl" type="button" class="pop-btn px-2.5 py-1 rounded border border-lime bg-lime text-[#09080d] font-bold cursor-pointer">↓ Download bag.html</button>
+        <button id="btn-prev-dl" type="button" class="btn btn-lime">↓ Download bag.html</button>
 
-        <button id="btn-close-preview" type="button" class="px-2.5 py-1 rounded border border-borderStrong bg-panelAlt text-ink hover:border-magenta cursor-pointer">ESC ✕</button>
+        <button id="btn-close-preview" type="button" class="btn">ESC ✕</button>
 
       </div>
 
     </div>
 
-    <div class="flex-1 flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+    <div class="modal-body">
 
-      <iframe id="preview-iframe" title="Isolated Visitor Gallery Preview" class="w-full h-full rounded border border-borderStrong bg-[#09080d] shadow-2xl transition-all duration-200"></iframe>
+      <iframe id="preview-iframe" title="Isolated Visitor Gallery Preview" class="preview-frame"></iframe>
 
     </div>
 
@@ -922,7 +1172,7 @@
 
   <!-- TOAST -->
 
-  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] pointer-events-none opacity-0 translate-y-2 transition-all duration-200 px-4 py-2 rounded border border-lime bg-panel text-lime text-xs font-bold pop-shadow">SYS_OK</div>
+  <div id="toast" role="status" aria-live="polite" class="toast">SYS_OK</div>
 
 
 
@@ -934,13 +1184,13 @@
 
 
 
-      const DRAFT_KEY = 'z3_studio_draft_v5';
+      const DRAFT_KEY = 'z3_studio_draft_v7';
 
-      const PHOTO_KEY = 'z3_studio_photos_v5';
+      const PHOTO_KEY = 'z3_studio_photos_v7';
 
-      const SNAPS_KEY = 'z3_studio_snaps_v5';
+      const SNAPS_KEY = 'z3_studio_snaps_v7';
 
-      const GH_KEY    = 'z3_studio_gh_v5';
+      const GH_KEY    = 'z3_studio_gh_v7';
 
 
 
@@ -964,7 +1214,7 @@
 
         dragVertexIdx: -1, dragPushedUndo: false, selectedVertexIdx: -1,
 
-        undoStack: [], previewBlobUrl: null,
+        undoStack: [], previewBlobUrl: null, lastImgSrc: '', lastSimLiftKey: '',
 
       };
 
@@ -988,7 +1238,9 @@
 
         btnZoomIn: $('btn-zoom-in'), btnZoomReset: $('btn-zoom-reset'),
 
-        zoomReadout: $('zoom-readout'), bagPhotoInput: $('bag-photo-input'),
+        zoomReadout: $('zoom-readout'), btnUploadPhoto: $('btn-upload-photo'),
+
+        bagPhotoInput: $('bag-photo-input'),
 
         modeHelper: $('mode-helper'), helperText: $('helper-text'),
 
@@ -1004,9 +1256,9 @@
 
         stageSvg: $('stage-svg'), stageBgRect: $('stage-bg-rect'),
 
-        simMaskBg: $('sim-mask-bg'), simMaskCutout: $('sim-mask-cutout'),
+        simSpotRect: $('sim-spot-rect'), simLiftClipPath: $('sim-lift-clip-path'),
 
-        simSpotRect: $('sim-spot-rect'), shapesLayer: $('shapes-layer'),
+        simLiftLayer: $('sim-lift-layer'), shapesLayer: $('shapes-layer'),
 
         simLeaderLayer: $('sim-leader-layer'), editorLayer: $('editor-layer'),
 
@@ -1072,29 +1324,25 @@
 
 
 
-      /* --- UTILITIES & SMOOTH CATMULL-ROM GEOMETRY --- */
+      /* --- UTILITIES & DIAGNOSTIC GUARD --- */
 
       let toastTimer = null;
 
       function showToast(msg) {
 
-        els.toast.textContent = msg;
+        if (!els.toast) return;
 
-        els.toast.classList.remove('opacity-0', 'translate-y-2');
+        els.toast.textContent = String(msg);
 
-        els.toast.classList.add('opacity-100', 'translate-y-0');
+        els.toast.classList.add('show');
 
         clearTimeout(toastTimer);
 
-        toastTimer = setTimeout(() => {
-
-          els.toast.classList.add('opacity-0', 'translate-y-2');
-
-          els.toast.classList.remove('opacity-100', 'translate-y-0');
-
-        }, 2500);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2800);
 
       }
+
+      window.addEventListener('error', (ev) => { showToast('JS Error: ' + (ev.message || 'Unknown error')); });
 
       function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
@@ -1108,13 +1356,15 @@
 
         document.body.appendChild(ta); ta.select();
 
-        try { document.execCommand('copy'); showToast(msg || 'Copied!'); } catch (_) { showToast('Copy failed.'); }
+        try { document.execCommand('copy'); showToast(msg || 'Copied!'); } catch (_) { showToast('Copy failed — select manually.'); }
 
         document.body.removeChild(ta);
 
       }
 
 
+
+      /* --- SMOOTH CATMULL-ROM CURVE GEOMETRY --- */
 
       function dedupePoints(pts, minDist = 2.5) {
 
@@ -1138,9 +1388,7 @@
 
       function ptsToSmoothPath(rawPts) {
 
-        const pts = dedupePoints(rawPts, 2);
-
-        const n = pts.length;
+        const pts = dedupePoints(rawPts, 2), n = pts.length;
 
         if (n < 3) return '';
 
@@ -1270,13 +1518,13 @@
 
 
 
-      /* --- DEFAULT STATE & STRICT NORMALIZER --- */
+      /* --- DEFAULT STATE & NORMALIZER --- */
 
       function createDefaultState() {
 
         return {
 
-          site: { title: 'z3itq3ist', subtitle: 'bag_schematic.sys — choose a loadout flat-lay to inspect.', defaultTheme: 'void', exportMode: 'external', shader: { sat: 135, con: 114, hue: -12 } },
+          site: { title: 'z3itq3ist', subtitle: 'bag_schematic.sys — choose a loadout flat-lay to inspect.', defaultTheme: 'void', exportMode: 'embedded', shader: { sat: 135, con: 114, hue: -12 } },
 
           activeBagId: 'bag-hospital',
 
@@ -1404,7 +1652,7 @@
 
           defaultTheme: rs.defaultTheme === 'riso' ? 'riso' : 'void',
 
-          exportMode: rs.exportMode === 'embedded' ? 'embedded' : 'external',
+          exportMode: rs.exportMode === 'external' ? 'external' : 'embedded',
 
           shader: { sat: clamp(rsh.sat, 70, 200, 135), con: clamp(rsh.con, 80, 160, 114), hue: clamp(rsh.hue, -45, 45, -12) },
 
@@ -1522,7 +1770,7 @@
 
         for (let y = 24; y < H; y += 32) for (let x = 24; x < W; x += 32) ctx.fillRect(x, y, 1.5, 1.5);
 
-        const pal = [['#3a324c','#1f1a2b','#c8ff57'],['#32423a','#1d2822','#7ae7ff'],['#473245','#251a24','#ff73b9'],['#3e3b4f','#201e2b','#f59e0b']];
+        const pal = [['#4b3f66','#241e33','#c8ff57'],['#3b5246','#1e2b24','#7ae7ff'],['#593c56','#2b1d2a','#ff73b9'],['#4d4866','#242133','#f59e0b']];
 
         bag.items.forEach((it, idx) => {
 
@@ -1530,7 +1778,9 @@
 
           if (!dStr || typeof Path2D === 'undefined') return;
 
-          const p2d = new Path2D(dStr), [c1, c2, acc] = pal[idx % pal.length], b = getShapeBounds(it, W, H);
+          let p2d; try { p2d = new Path2D(dStr); } catch (_) { return; }
+
+          const [c1, c2, acc] = pal[idx % pal.length], b = getShapeBounds(it, W, H);
 
           ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.62)'; ctx.shadowBlur = 22; ctx.shadowOffsetX = 10; ctx.shadowOffsetY = 14;
 
@@ -1538,19 +1788,19 @@
 
           ctx.fillStyle = g; ctx.fill(p2d); ctx.restore();
 
-          ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.stroke(p2d);
+          ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2; ctx.stroke(p2d);
 
-          ctx.fillStyle = acc; ctx.font = '700 13px "Space Mono",monospace'; ctx.textAlign = 'center';
+          ctx.fillStyle = acc; ctx.font = '700 13px monospace'; ctx.textAlign = 'center';
 
           ctx.fillText(it.code || `0${idx+1}`, b.x + b.width/2, b.y + b.height/2 - 4);
 
-          ctx.fillStyle = 'rgba(236,230,218,0.62)'; ctx.font = '500 11px "Space Mono",monospace';
+          ctx.fillStyle = 'rgba(236,230,218,0.78)'; ctx.font = '500 11px monospace';
 
           ctx.fillText(it.label.slice(0, 18), b.x + b.width/2, b.y + b.height/2 + 14); ctx.restore();
 
         });
 
-        ctx.fillStyle = 'rgba(236,230,218,0.22)'; ctx.font = '700 12px "Space Mono",monospace';
+        ctx.fillStyle = 'rgba(236,230,218,0.22)'; ctx.font = '700 12px monospace';
 
         ctx.fillText(`${bag.slug.toUpperCase()} // DEMO MAT (UPLOAD YOUR PHOTO ↑)`, 26, H - 22);
 
@@ -1588,7 +1838,7 @@
 
           els.autosaveBadge.textContent = '● DRAFT SAVED';
 
-          els.autosaveBadge.classList.remove('text-magenta'); els.autosaveBadge.classList.add('text-lime');
+          els.autosaveBadge.style.color = 'var(--lime)';
 
           clearTimeout(saveBadgeTimer);
 
@@ -1596,9 +1846,9 @@
 
         } catch (_) {
 
-          els.autosaveBadge.textContent = '● STORAGE FULL';
+          els.autosaveBadge.textContent = '● MEMORY ONLY';
 
-          els.autosaveBadge.classList.remove('text-lime'); els.autosaveBadge.classList.add('text-magenta');
+          els.autosaveBadge.style.color = 'var(--magenta)';
 
         }
 
@@ -1758,11 +2008,7 @@
 
         ui.ghBusy = busy;
 
-        [els.btnGhPublish, els.btnTopGhPush, els.btnGhPull, els.btnGhTest].forEach(b => {
-
-          b.disabled = busy; b.classList.toggle('opacity-50', busy); b.classList.toggle('pointer-events-none', busy);
-
-        });
+        [els.btnGhPublish, els.btnTopGhPush, els.btnGhPull, els.btnGhTest].forEach(b => { b.disabled = busy; });
 
         if (label) els.btnGhPublish.textContent = label;
 
@@ -1922,7 +2168,7 @@
 
         els.ghPath.value = cfg.path; saveGhConfig(); setGhBusy(true);
 
-        els.ghStatus.textContent = 'TESTING...'; els.ghStatus.className = 'text-[10px] text-cyan';
+        els.ghStatus.textContent = 'TESTING...'; els.ghStatus.style.color = 'var(--cyan)';
 
         try {
 
@@ -1932,7 +2178,7 @@
 
           const info = await res.json();
 
-          els.ghStatus.textContent = 'CONNECTED ✓'; els.ghStatus.className = 'text-[10px] text-lime font-bold';
+          els.ghStatus.textContent = 'CONNECTED ✓'; els.ghStatus.style.color = 'var(--lime)';
 
           ghLog(`✓ Connected to ${info.full_name} (default: ${info.default_branch})`);
 
@@ -1940,7 +2186,7 @@
 
         } catch (err) {
 
-          els.ghStatus.textContent = 'ERROR'; els.ghStatus.className = 'text-[10px] text-magenta font-bold';
+          els.ghStatus.textContent = 'ERROR'; els.ghStatus.style.color = 'var(--magenta)';
 
           ghLog(`✕ ${err.message}`); showToast(err.message);
 
@@ -2054,7 +2300,7 @@
 
           photoCache = nextPhotos; state = nextState; ensureUniqueSlugs(); prunePhotoCache();
 
-          savePhotosToStorage(); saveDraft(); ui.undoStack = [];
+          savePhotosToStorage(); saveDraft(); ui.undoStack = []; ui.lastImgSrc = ''; ui.lastSimLiftKey = '';
 
           const ab = getActiveBag(); ui.selectedItemId = ab && ab.items[0] ? ab.items[0].id : null;
 
@@ -2072,9 +2318,9 @@
 
 
 
-      /* --- ISOLATED STANDALONE VISITOR PAGE GENERATOR --- */
+      /* --- ISOLATED STANDALONE VISITOR PAGE GENERATOR (3D LIFT + GLOWING RIM + ZERO OVERCAST) --- */
 
-      function buildStandaloneHTML(studioState, mode = 'external') {
+      function buildStandaloneHTML(studioState, mode = 'embedded') {
 
         ensureUniqueSlugs();
 
@@ -2114,21 +2360,19 @@
 
         const visitorCss = `
 
-:root,[data-theme="void"]{--bg:#09080d;--panel:#12101a;--alt:#1b1728;--ink:#ece6da;--muted:#9890a8;--bdr:#2a2438;--bdrs:#4a3f63;--lime:#c8ff57;--lsoft:rgba(200,255,87,.15);--mag:#ff73b9;--msoft:rgba(255,115,185,.17);--cyn:#7ae7ff;--csoft:rgba(122,231,255,.15);--dot:rgba(236,230,218,.08);--shd:#000;--spot:rgba(9,8,13,.78);}
+:root,[data-theme="void"]{--bg:#09080d;--panel:#12101a;--alt:#1b1728;--ink:#ece6da;--muted:#9890a8;--bdr:#2a2438;--bdrs:#4a3f63;--lime:#c8ff57;--mag:#ff73b9;--cyn:#7ae7ff;--csoft:rgba(122,231,255,.10);--dot:rgba(236,230,218,.08);--shd:#000;--spot:rgba(7,6,11,.74);}
 
-[data-theme="riso"]{--bg:#ebe4d5;--panel:#f5f0e6;--alt:#e4dcc9;--ink:#14111a;--muted:#5d5566;--bdr:#c5bba7;--bdrs:#14111a;--lime:#5f8211;--lsoft:rgba(95,130,17,.15);--mag:#cf2f7f;--msoft:rgba(207,47,127,.16);--cyn:#1f5ec4;--csoft:rgba(31,94,196,.15);--dot:rgba(20,17,26,.11);--shd:#14111a;--spot:rgba(20,17,26,.74);}
+[data-theme="riso"]{--bg:#ebe4d5;--panel:#f5f0e6;--alt:#e4dcc9;--ink:#14111a;--muted:#5d5566;--bdr:#c5bba7;--bdrs:#14111a;--lime:#5f8211;--mag:#cf2f7f;--cyn:#1f5ec4;--csoft:rgba(31,94,196,.10);--dot:rgba(20,17,26,.11);--shd:#14111a;--spot:rgba(18,15,24,.70);}
 
 *{box-sizing:border-box;margin:0;padding:0;}
 
 body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace,monospace;min-height:100vh;background-image:radial-gradient(var(--dot) 1.1px,transparent 1.1px);background-size:14px 14px;-webkit-font-smoothing:antialiased;transition:background .18s,color .18s;}
 
-.syne{font-family:"Syne",sans-serif;}.serif{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;}
+.syne{font-family:"Syne",system-ui,sans-serif;}.serif{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;}
 
-.hdr{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--bdrs);padding:12px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;}
+.hdr{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--bdrs);padding:12px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;}
 
-.btn{font:700 11px "Space Mono",monospace;padding:6px 10px;border:1px solid var(--bdrs);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer;box-shadow:2px 2px 0 var(--shd);transition:transform .1s,background .15s;}
-
-.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--shd);}
+.btn{font:700 11px "Space Mono",monospace;padding:6px 10px;border:1px solid var(--bdrs);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer;box-shadow:2px 2px 0 var(--shd);}
 
 .btn.on-lime{background:var(--lime);color:#09080d;border-color:var(--lime);}
 
@@ -2158,21 +2402,29 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
 .fl-wrap{position:relative;width:100%;line-height:0;transform-origin:0 0;transition:transform .4s cubic-bezier(.22,1,.36,1);}
 
-.fl-img{display:block;width:100%;height:auto;user-select:none;transition:filter .25s;}
+.fl-img,.lift-img{display:block;width:100%;height:auto;user-select:none;transition:filter .25s;}
 
-.riso-on .fl-img{filter:saturate(${sh.sat}%) contrast(${sh.con}%) hue-rotate(${sh.hue}deg);}
+.riso-on .fl-img,.riso-on .lift-img{filter:saturate(${sh.sat}%) contrast(${sh.con}%) hue-rotate(${sh.hue}deg);}
 
-.fl-svg{position:absolute;inset:0;width:100%;height:100%;z-index:10;}
+.fl-svg{position:absolute;inset:0;width:100%;height:100%;z-index:10;overflow:visible;}
 
-.v-shape{fill:transparent;stroke:transparent;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:stroke .15s,fill .15s,opacity .2s;}
+/* Zero overcast on hit targets; 3D lift layer renders the clear photo + glowing rim */
 
-.xray-on .v-shape{stroke:var(--cyn);stroke-opacity:.65;stroke-dasharray:6 4;fill:var(--csoft);}
+.v-shape{fill:transparent;stroke:transparent;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:stroke .15s,opacity .2s;}
+
+.xray-on .v-shape{stroke:var(--cyn);stroke-opacity:.6;stroke-dasharray:6 4;fill:var(--csoft);}
 
 .v-shape.is-dim{opacity:.2;}
 
-.v-shape:hover,.v-shape.is-hov{stroke:var(--lime);stroke-opacity:1;stroke-dasharray:none;stroke-width:3;fill:var(--lsoft);opacity:1;}
+.v-shape.is-lifted{fill:transparent !important;stroke:transparent !important;}
 
-.v-shape.is-sel{stroke:var(--mag);stroke-opacity:1;stroke-dasharray:none;stroke-width:3.2;fill:var(--msoft);opacity:1;}
+@keyframes liftPop{0%{transform:translateY(0px) scale(1);}100%{transform:translateY(var(--lift-y,-10px)) scale(var(--lift-s,1.048));}}
+
+@keyframes shdPop{0%{opacity:.15;transform:translateY(0px) scale(1);}100%{opacity:.85;transform:translateY(var(--shd-y,11px)) scale(.985);}}
+
+.lift-anim{animation:liftPop 270ms cubic-bezier(.22,1,.36,1) forwards;}
+
+.lift-shd-anim{animation:shdPop 270ms cubic-bezier(.22,1,.36,1) forwards;}
 
 .insp-col{background:var(--panel);border-top:1px solid var(--bdrs);display:flex;flex-direction:column;min-height:0;}
 
@@ -2200,7 +2452,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
   const DATA=${safeJson}, PAL=['#c8ff57','#ff73b9','#7ae7ff','#f59e0b','#a78bfa','#34d399'];
 
-  const st={view:'gallery',bagSlug:null,selId:null,hovId:null,loadout:'ALL',spot:true,xray:false,loupe:false,zoomed:false,riso:true,tab:'gear',theme:DATA.site.defaultTheme||'void'};
+  const st={view:'gallery',bagSlug:null,selId:null,hovId:null,loadout:'ALL',spot:true,xray:false,loupe:false,zoomed:false,riso:true,tab:'gear',theme:DATA.site.defaultTheme||'void',lastLiftKey:''};
 
   try{const t=localStorage.getItem('z3_visitor_theme');if(t==='void'||t==='riso')st.theme=t;}catch(_){}
 
@@ -2264,17 +2516,91 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
     const actId=st.hovId||st.selId, actItem=b.items.find(x=>x.id===actId)||null;
 
+    const isSelAct=Boolean(actItem&&actItem.id===st.selId&&!st.hovId);
+
+    const su=Math.max(b.viewBoxW,b.viewBoxH)/1000;
+
+
+
+    // Hide flat outline for the currently lifted item (so only the 3D lifted rim glows)
+
     document.querySelectorAll('#v-shapes .v-shape').forEach(el=>{
 
-      el.classList.toggle('is-sel',el.dataset.id===st.selId);
-
-      el.classList.toggle('is-hov',el.dataset.id===st.hovId&&el.dataset.id!==st.selId);
+      el.classList.toggle('is-lifted',Boolean(actItem&&el.dataset.id===actItem.id));
 
     });
 
-    const sr=document.getElementById('v-spot-rect'), cu=document.getElementById('v-cutout');
 
-    if(sr&&cu){if(st.spot&&actItem){cu.innerHTML='<path d="'+esc(actItem.d)+'" fill="black" />';sr.setAttribute('opacity','1');}else{cu.innerHTML='';sr.setAttribute('opacity','0');}}
+
+    // Background dimmer (dims whole base photo while lifted object sits crisp & bright above)
+
+    const sr=document.getElementById('v-spot-rect');
+
+    if(sr)sr.setAttribute('opacity',(st.spot&&actItem)?'1':'0');
+
+
+
+    // 3D Lift Layer: cast shadow + clear clipped object + glowing outline (zero overcast)
+
+    const liftLayer=document.getElementById('v-lift-layer'), clipPath=document.getElementById('v-lift-clip-path');
+
+    const liftKey=actItem?(actItem.id+':'+(isSelAct?'sel':'hov')+':'+st.theme):'';
+
+    if(liftLayer&&clipPath&&liftKey!==st.lastLiftKey){
+
+      st.lastLiftKey=liftKey;
+
+      if(actItem){
+
+        const bb=sBounds(actItem,b.viewBoxW,b.viewBoxH), cx=bb.x+bb.width/2, cy=bb.y+bb.height/2;
+
+        const liftY=-(isSelAct?12:8)*su, shdY=(isSelAct?13:9)*su, liftS=isSelAct?1.052:1.036;
+
+        const rimCol=isSelAct?(st.theme==='void'?'#ff73b9':'#cf2f7f'):(st.theme==='void'?'#c8ff57':'#5f8211');
+
+        const glowId=isSelAct?'v-glow-mag':'v-glow-lime';
+
+        clipPath.setAttribute('d',actItem.d);
+
+        liftLayer.innerHTML=''
+
+          +'<g transform="translate('+cx.toFixed(1)+','+cy.toFixed(1)+')">'
+
+          +'<g class="lift-shd-anim" style="--shd-y:'+shdY.toFixed(1)+'px;">'
+
+          +'<g transform="translate('+(-cx).toFixed(1)+','+(-cy).toFixed(1)+')">'
+
+          +'<path d="'+esc(actItem.d)+'" fill="rgba(0,0,0,0.78)" filter="url(#v-shd-blur)" />'
+
+          +'</g></g>'
+
+          +'<g class="lift-anim" style="--lift-y:'+liftY.toFixed(1)+'px;--lift-s:'+liftS+';">'
+
+          +'<g transform="translate('+(-cx).toFixed(1)+','+(-cy).toFixed(1)+')">'
+
+          +'<g clip-path="url(#v-lift-clip)">'
+
+          +'<image class="lift-img" href="'+esc(b.photoSrc)+'" x="0" y="0" width="'+b.viewBoxW+'" height="'+b.viewBoxH+'" preserveAspectRatio="none" />'
+
+          +'</g>'
+
+          +'<path d="'+esc(actItem.d)+'" fill="none" stroke="'+rimCol+'" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" filter="url(#'+glowId+')" />'
+
+          +'</g></g></g>';
+
+      } else {
+
+        clipPath.setAttribute('d','');
+
+        liftLayer.innerHTML='';
+
+      }
+
+    }
+
+
+
+    // 45-degree leader callout for locked selection (tracks lifted center)
 
     const lg=document.getElementById('v-leader'), selItem=b.items.find(x=>x.id===st.selId)||null;
 
@@ -2282,7 +2608,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
       if(selItem){
 
-        const bb=sBounds(selItem,b.viewBoxW,b.viewBoxH), cx=bb.x+bb.width/2, cy=bb.y+bb.height/2, su=Math.max(b.viewBoxW,b.viewBoxH)/1000;
+        const bb=sBounds(selItem,b.viewBoxW,b.viewBoxH), cx=bb.x+bb.width/2, cy=bb.y+bb.height/2-(isSelAct?12*su:0);
 
         const bw=200*su, bh=46*su, dg=44*su, hr=46*su, gL=cx>b.viewBoxW*.58, gD=cy<b.viewBoxH*.3;
 
@@ -2294,7 +2620,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         const lbl=selItem.label.length>20?selItem.label.slice(0,19)+'…':selItem.label;
 
-        lg.innerHTML='<circle cx="'+cx+'" cy="'+cy+'" r="'+(5*su)+'" fill="'+lim+'" stroke="'+shd+'" stroke-width="'+(1.6*su)+'" />'
+        lg.innerHTML='<circle cx="'+cx+'" cy="'+cy+'" r="'+(4.5*su)+'" fill="'+lim+'" stroke="'+shd+'" stroke-width="'+(1.5*su)+'" />'
 
           +'<polyline points="'+cx+','+cy+' '+mx+','+my+' '+(rx+(gL?bw:0))+','+(ry+bh/2)+'" fill="none" stroke="'+mag+'" stroke-width="'+(2.2*su)+'" />'
 
@@ -2318,7 +2644,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
       card.innerHTML=actItem
 
-        ?'<div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-bottom:6px;"><span style="color:'+(st.hovId&&st.hovId!==st.selId?'var(--lime)':'var(--mag)')+';font-weight:700;">'+(st.hovId&&st.hovId!==st.selId?'● HOVER SCAN':'● LOCKED')+'</span><span style="color:var(--muted);">'+esc(actItem.code)+' · '+esc(actItem.yearsOwned)+'</span></div>'
+        ?'<div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-bottom:6px;"><span style="color:'+(st.hovId&&st.hovId!==st.selId?'var(--lime)':'var(--mag)')+';font-weight:700;">'+(st.hovId&&st.hovId!==st.selId?'● HOVER LIFT':'● LOCKED')+'</span><span style="color:var(--muted);">'+esc(actItem.code)+' · '+esc(actItem.yearsOwned)+'</span></div>'
 
          +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><h2 class="syne" style="font-size:21px;font-weight:800;line-height:1.1;">'+esc(actItem.label)+'</h2><span style="background:var(--mag);color:#09080d;padding:3px 7px;font-size:11px;font-weight:700;box-shadow:2px 2px 0 var(--shd);flex-shrink:0;">'+actItem.weight+'g</span></div>'
 
@@ -2326,7 +2652,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
          +'<div style="padding:12px;background:var(--alt);border:1px solid var(--bdrs);margin-top:10px;"><div style="font-size:9px;color:var(--muted);letter-spacing:.12em;margin-bottom:4px;">FIELD NOTE</div><p class="serif" style="font-size:16px;line-height:1.4;">'+esc(actItem.note)+'</p></div>'
 
-        :'<div style="color:var(--muted);font-size:11px;line-height:1.6;"><b class="syne" style="color:var(--ink);font-size:18px;display:block;margin-bottom:6px;">'+esc(b.title)+'</b>'+esc(b.caption)+'<br/><br/>Hover or click any object on the flat-lay photograph to inspect its specs and field note. Use ← / → keys to step through objects.</div>';
+        :'<div style="color:var(--muted);font-size:11px;line-height:1.6;"><b class="syne" style="color:var(--ink);font-size:18px;display:block;margin-bottom:6px;">'+esc(b.title)+'</b>'+esc(b.caption)+'<br/><br/>Hover or click any object on the flat-lay photograph to lift it off the mat with a glowing outline and inspect its field note.</div>';
 
     }
 
@@ -2334,17 +2660,17 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
   }
 
-  function toggleTheme(){st.theme=st.theme==='void'?'riso':'void';document.documentElement.setAttribute('data-theme',st.theme);try{localStorage.setItem('z3_visitor_theme',st.theme);}catch(_){}render();}
+  function toggleTheme(){st.theme=st.theme==='void'?'riso':'void';document.documentElement.setAttribute('data-theme',st.theme);try{localStorage.setItem('z3_visitor_theme',st.theme);}catch(_){}st.lastLiftKey='';render();}
 
   function applyHash(){
 
     const raw=location.hash.replace(/^#/,'').trim();
 
-    if(!raw){st.view='gallery';st.bagSlug=null;st.selId=null;st.zoomed=false;render();return;}
+    if(!raw){st.view='gallery';st.bagSlug=null;st.selId=null;st.zoomed=false;st.lastLiftKey='';render();return;}
 
     const [slug,itemId]=raw.split('/'), b=DATA.bags.find(x=>x.slug===slug);
 
-    if(b){st.view='detail';st.bagSlug=b.slug;st.loadout='ALL';st.hovId=null;st.zoomed=false;st.selId=(itemId&&b.items.some(i=>i.id===itemId))?itemId:null;render();}
+    if(b){st.view='detail';st.bagSlug=b.slug;st.loadout='ALL';st.hovId=null;st.zoomed=false;st.lastLiftKey='';st.selId=(itemId&&b.items.some(i=>i.id===itemId))?itemId:null;render();}
 
     else{st.view='gallery';st.bagSlug=null;render();}
 
@@ -2372,13 +2698,15 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
     document.getElementById('v-theme').onclick=toggleTheme;
 
-    root.querySelectorAll('[data-open-bag]').forEach(el=>el.onclick=()=>{st.bagSlug=el.dataset.openBag;st.view='detail';st.selId=null;st.hovId=null;st.loadout='ALL';st.zoomed=false;setHash(st.bagSlug);render();});
+    root.querySelectorAll('[data-open-bag]').forEach(el=>el.onclick=()=>{st.bagSlug=el.dataset.openBag;st.view='detail';st.selId=null;st.hovId=null;st.loadout='ALL';st.zoomed=false;st.lastLiftKey='';setHash(st.bagSlug);render();});
 
   }
 
   function renderDetail(){
 
     const b=curBag(); if(!b)return renderGallery();
+
+    st.lastLiftKey='';
 
     const los=['ALL',...new Set(b.items.flatMap(i=>i.loadouts||[]))], act=b.items.filter(inLo);
 
@@ -2388,7 +2716,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
       +DATA.bags.map(x=>'<button class="btn '+(x.slug===b.slug?'on-mag':'')+'" data-sw-bag="'+esc(x.slug)+'">'+esc(x.title)+'</button>').join('')
 
-      +'</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><button id="v-spot" class="btn '+(st.spot?'on-lime':'')+'">[S] Spot</button><button id="v-xray" class="btn '+(st.xray?'on-cyn':'')+'">[X] Outlines</button><button id="v-loupe" class="btn '+(st.loupe?'on-mag':'')+'">[Z] Loupe</button><button id="v-riso" class="btn '+(st.riso?'on-lime':'')+'">[F] Riso</button><button id="v-theme" class="btn">'+(st.theme==='void'?'◐ RISO':'◑ VOID')+'</button></div></header>'
+      +'</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><button id="v-spot" class="btn '+(st.spot?'on-lime':'')+'">[S] Dim BG</button><button id="v-xray" class="btn '+(st.xray?'on-cyn':'')+'">[X] Outlines</button><button id="v-loupe" class="btn '+(st.loupe?'on-mag':'')+'">[Z] Loupe</button><button id="v-riso" class="btn '+(st.riso?'on-lime':'')+'">[F] Riso</button><button id="v-theme" class="btn">'+(st.theme==='void'?'◐ RISO':'◑ VOID')+'</button></div></header>'
 
       +'<div class="detail-grid"><section class="stage-col"><div style="width:100%;max-width:980px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;"><div style="display:flex;flex-wrap:wrap;gap:6px;">'
 
@@ -2400,13 +2728,29 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
       +'<div id="v-vp" class="stage-vp"><button id="v-loupe-rst" class="loupe-rst">⊕ LOUPE · RESET 1×</button><div id="v-wrap" class="fl-wrap '+(st.riso?'riso-on':'')+' '+(st.xray?'xray-on':'')+'"><img src="'+esc(b.photoSrc)+'" alt="'+esc(b.title)+'" class="fl-img" />'
 
-      +'<svg id="v-svg" class="fl-svg" viewBox="0 0 '+b.viewBoxW+' '+b.viewBoxH+'" preserveAspectRatio="xMidYMid meet"><defs><mask id="v-mask"><rect x="0" y="0" width="'+b.viewBoxW+'" height="'+b.viewBoxH+'" fill="white" /><g id="v-cutout"></g></mask></defs><rect id="v-bg" x="0" y="0" width="'+b.viewBoxW+'" height="'+b.viewBoxH+'" fill="transparent" /><rect id="v-spot-rect" x="0" y="0" width="'+b.viewBoxW+'" height="'+b.viewBoxH+'" fill="var(--spot)" mask="url(#v-mask)" pointer-events="none" opacity="0" style="transition:opacity .18s;" /><g id="v-shapes">'
+      +'<svg id="v-svg" class="fl-svg" viewBox="0 0 '+b.viewBoxW+' '+b.viewBoxH+'" preserveAspectRatio="xMidYMid meet"><defs>'
+
+      +'<filter id="v-glow-lime" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="4.5" result="b1" /><feGaussianBlur stdDeviation="10" result="b2" /><feMerge><feMergeNode in="b2" /><feMergeNode in="b1" /><feMergeNode in="SourceGraphic" /></feMerge></filter>'
+
+      +'<filter id="v-glow-mag" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="5" result="b1" /><feGaussianBlur stdDeviation="12" result="b2" /><feMerge><feMergeNode in="b2" /><feMergeNode in="b1" /><feMergeNode in="SourceGraphic" /></feMerge></filter>'
+
+      +'<filter id="v-shd-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="11" /></filter>'
+
+      +'<clipPath id="v-lift-clip"><path id="v-lift-clip-path" d="" /></clipPath>'
+
+      +'</defs><rect id="v-bg" x="0" y="0" width="'+b.viewBoxW+'" height="'+b.viewBoxH+'" fill="transparent" />'
+
+      +'<rect id="v-spot-rect" x="0" y="0" width="'+b.viewBoxW+'" height="'+b.viewBoxH+'" fill="var(--spot)" pointer-events="none" opacity="0" style="transition:opacity .2s;" />'
+
+      +'<g id="v-lift-layer" pointer-events="none"></g>'
+
+      +'<g id="v-shapes">'
 
       +b.items.map(it=>'<path data-id="'+esc(it.id)+'" class="v-shape '+(inLo(it)?'':'is-dim')+'" d="'+esc(it.d)+'" />').join('')
 
       +'</g><g id="v-leader" pointer-events="none"></g></svg></div><div id="v-pill" class="pill-hov"></div></div>'
 
-      +'<div style="width:100%;max-width:980px;display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:var(--muted);"><span>'+esc(b.title.toUpperCase())+' // '+esc(b.tag)+'</span><span>HOVER TO SCAN • CLICK TO LOCK • ← / → STEP • ESC TO CLEAR</span></div></section>'
+      +'<div style="width:100%;max-width:980px;display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:var(--muted);"><span>'+esc(b.title.toUpperCase())+' // '+esc(b.tag)+'</span><span>HOVER TO LIFT • CLICK TO LOCK • ← / → STEP • ESC TO CLEAR</span></div></section>'
 
       +'<aside class="insp-col"><div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bdrs);background:var(--bg);"><button id="v-tab-g" style="padding:10px;border:none;border-bottom:2px solid '+(st.tab==='gear'?'var(--lime)':'transparent')+';background:transparent;color:'+(st.tab==='gear'?'var(--lime)':'var(--muted)')+';font:700 11px Space Mono,monospace;cursor:pointer;">ACTIVE GEAR</button><button id="v-tab-r" style="padding:10px;border:none;border-bottom:2px solid '+(st.tab==='ret'?'var(--mag)':'transparent')+';background:transparent;color:'+(st.tab==='ret'?'var(--mag)':'var(--muted)')+';font:700 11px Space Mono,monospace;cursor:pointer;">RETIRED ('+DATA.retired.length+')</button></div>'
 
@@ -2422,9 +2766,9 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
 
 
-    document.getElementById('v-back').onclick=()=>{st.view='gallery';st.bagSlug=null;st.selId=null;st.zoomed=false;setHash('');render();};
+    document.getElementById('v-back').onclick=()=>{st.view='gallery';st.bagSlug=null;st.selId=null;st.zoomed=false;st.lastLiftKey='';setHash('');render();};
 
-    root.querySelectorAll('[data-sw-bag]').forEach(btn=>btn.onclick=()=>{st.bagSlug=btn.dataset.swBag;st.selId=null;st.hovId=null;st.loadout='ALL';st.zoomed=false;setHash(st.bagSlug);render();});
+    root.querySelectorAll('[data-sw-bag]').forEach(btn=>btn.onclick=()=>{st.bagSlug=btn.dataset.swBag;st.selId=null;st.hovId=null;st.loadout='ALL';st.zoomed=false;st.lastLiftKey='';setHash(st.bagSlug);render();});
 
     root.querySelectorAll('[data-lo]').forEach(btn=>btn.onclick=()=>{st.loadout=btn.dataset.lo;renderDetail();});
 
@@ -2472,7 +2816,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
       sg.addEventListener('pointerout',e=>{if(!e.target.closest('.v-shape'))return;st.hovId=null;if(pill)pill.style.display='none';updateInteractive();});
 
-      sg.addEventListener('click',e=>{const s=e.target.closest('.v-shape');if(!s)return;e.stopPropagation();st.selId=s.dataset.id;if(pill)pill.style.display='none';setHash(b.slug+'/'+st.selId);updateInteractive();if(st.loupe)zoomTo(st.selId);});
+      sg.addEventListener('click',e=>{const s=e.target.closest('.v-shape');if(!s)return;e.stopPropagation();st.selId=s.dataset.id;st.hovId=null;if(pill)pill.style.display='none';setHash(b.slug+'/'+st.selId);updateInteractive();if(st.loupe)zoomTo(st.selId);});
 
     }
 
@@ -2482,7 +2826,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
     const listEl=document.getElementById('v-item-list');
 
-    if(listEl)listEl.querySelectorAll('[data-row-id]').forEach(btn=>btn.onclick=()=>{st.selId=btn.dataset.rowId;setHash(b.slug+'/'+st.selId);updateInteractive();if(st.loupe)zoomTo(st.selId);});
+    if(listEl)listEl.querySelectorAll('[data-row-id]').forEach(btn=>btn.onclick=()=>{st.selId=btn.dataset.rowId;st.hovId=null;setHash(b.slug+'/'+st.selId);updateInteractive();if(st.loupe)zoomTo(st.selId);});
 
     updateInteractive();
 
@@ -2508,7 +2852,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
       e.preventDefault(); const idx=list.findIndex(x=>x.id===st.selId);
 
-      st.selId=list[(idx<0?0:idx+(e.key==='ArrowRight'?1:-1)+list.length)%list.length].id;
+      st.selId=list[(idx<0?0:idx+(e.key==='ArrowRight'?1:-1)+list.length)%list.length].id; st.hovId=null;
 
       setHash(b.slug+'/'+st.selId);updateInteractive();if(st.loupe)zoomTo(st.selId);
 
@@ -2580,19 +2924,17 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         try { localStorage.setItem('z3_console_theme', t); } catch (_) {}
 
+        ui.lastSimLiftKey = '';
+
+        if (ui.liveSim) renderLiveSimOverlays();
+
       }
 
       function switchTab(tab) {
 
         ui.activeTab = tab;
 
-        els.sideTabs.forEach(b => {
-
-          const on = b.dataset.tab === tab;
-
-          b.className = `side-tab py-2.5 text-center border-b-2 cursor-pointer ${on ? 'border-lime text-lime bg-panel' : 'border-transparent text-muted hover:text-ink'}`;
-
-        });
+        els.sideTabs.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
 
         els.sidePanels.forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
 
@@ -2624,11 +2966,11 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           const on = btn.dataset.mode === ui.mode;
 
-          btn.className = `tool-btn px-2.5 py-1 rounded border cursor-pointer ${on ? 'border-lime bg-lime text-[#09080d] font-bold pop-shadow' : 'border-borderStrong bg-bg text-muted hover:text-ink'}`;
+          btn.className = 'btn tool-btn' + (on ? ' btn-lime' : ' btn-muted');
 
         });
 
-        els.btnLiveSim.className = `px-2 py-1 rounded border cursor-pointer ${ui.liveSim ? 'border-magenta bg-magenta text-[#09080d] font-bold pop-shadow' : 'border-borderStrong bg-bg text-muted hover:text-ink'}`;
+        els.btnLiveSim.className = 'btn' + (ui.liveSim ? ' btn-mag' : ' btn-muted');
 
         const showH = ui.mode !== 'select';
 
@@ -2644,7 +2986,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         els.btnHelperSmooth.classList.toggle('hidden', ui.mode !== 'edit' || !sel);
 
-        if (ui.mode === 'trace') { els.helperText.textContent = 'Click edges • Click start dot or press Enter to close smooth curve'; els.helperCount.textContent = `${ui.tracePts.length} pts`; }
+        if (ui.mode === 'trace') { els.helperText.textContent = 'Click edges • Click start dot, double-click, or Enter to finish'; els.helperCount.textContent = `${ui.tracePts.length} pts`; }
 
         else if (ui.mode === 'lasso') { els.helperText.textContent = 'Press & drag around object — auto-smooths on release'; els.helperCount.textContent = `${ui.tracePts.length} pts`; }
 
@@ -2652,7 +2994,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         else if (ui.mode === 'edit') {
 
-          els.helperText.textContent = sel ? 'Drag lime pts • Click cyan + to add • Shift+Click or Del to remove • Arrows nudge' : 'Select an object first to edit vertices';
+          els.helperText.textContent = sel ? 'Drag lime pts • Click cyan dots to insert • Shift+Click or Del to remove • Arrows nudge' : 'Select an object first to edit vertices';
 
           els.helperCount.textContent = sel ? `${(sel.pts || []).length} pts` : '0 pts';
 
@@ -2668,7 +3010,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           const on = b.id === state.activeBagId;
 
-          return `<button type="button" data-bag-id="${esc(b.id)}" class="px-2.5 py-0.5 rounded border cursor-pointer ${on ? 'border-magenta bg-magenta text-[#09080d] font-bold pop-shadow' : 'border-borderStrong bg-panel text-muted hover:text-ink'}">${String(i+1).padStart(2,'0')} ${esc(b.title)}</button>`;
+          return `<button type="button" data-bag-id="${esc(b.id)}" class="btn btn-sm ${on ? 'btn-mag' : 'btn-muted'}">${String(i+1).padStart(2,'0')} ${esc(b.title)}</button>`;
 
         }).join('');
 
@@ -2692,25 +3034,95 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         const activeItem = bag.items.find(i => i.id === activeId) || null;
 
-        if (ui.liveSim && ui.mode === 'select' && activeItem) {
+        const simOn = ui.liveSim && ui.mode === 'select';
 
-          els.simMaskCutout.innerHTML = `<path d="${esc(getItemPathD(activeItem))}" fill="black" />`;
+        const isSelAct = Boolean(activeItem && activeItem.id === ui.selectedItemId && !ui.hoveredItemId);
 
-          els.simSpotRect.setAttribute('opacity', '1');
+        const su = Math.max(bag.viewBoxW, bag.viewBoxH) / 1000;
 
-        } else {
 
-          els.simMaskCutout.innerHTML = ''; els.simSpotRect.setAttribute('opacity', '0');
+
+        els.simSpotRect.setAttribute('opacity', simOn && activeItem ? '1' : '0');
+
+
+
+        const liftKey = simOn && activeItem ? `${bag.id}:${activeItem.id}:${isSelAct ? 'sel' : 'hov'}:${ui.theme}:${ui.lastImgSrc.length}` : '';
+
+        if (liftKey !== ui.lastSimLiftKey) {
+
+          ui.lastSimLiftKey = liftKey;
+
+          if (simOn && activeItem) {
+
+            const dStr = getItemPathD(activeItem);
+
+            const bb = getShapeBounds(activeItem, bag.viewBoxW, bag.viewBoxH);
+
+            const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+
+            const liftY = -(isSelAct ? 12 : 8) * su, shdY = (isSelAct ? 13 : 9) * su, liftS = isSelAct ? 1.052 : 1.036;
+
+            const rimCol = isSelAct ? (ui.theme === 'void' ? '#ff73b9' : '#cf2f7f') : (ui.theme === 'void' ? '#c8ff57' : '#5f8211');
+
+            const glowId = isSelAct ? 'sim-glow-mag' : 'sim-glow-lime';
+
+            const sh = state.site.shader || { sat: 135, con: 114, hue: -12 };
+
+            const imgFilter = `saturate(${sh.sat}%) contrast(${sh.con}%) hue-rotate(${sh.hue}deg)`;
+
+            els.simLiftClipPath.setAttribute('d', dStr);
+
+            els.simLiftLayer.innerHTML = `
+
+              <g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)})">
+
+                <g class="lift-shadow-anim" style="--shd-y:${shdY.toFixed(1)}px;">
+
+                  <g transform="translate(${(-cx).toFixed(1)},${(-cy).toFixed(1)})">
+
+                    <path d="${esc(dStr)}" fill="rgba(0,0,0,0.78)" filter="url(#sim-shadow-blur)" />
+
+                  </g>
+
+                </g>
+
+                <g class="lift-anim" style="--lift-y:${liftY.toFixed(1)}px;--lift-s:${liftS};">
+
+                  <g transform="translate(${(-cx).toFixed(1)},${(-cy).toFixed(1)})">
+
+                    <g clip-path="url(#sim-lift-clip)">
+
+                      <image href="${esc(getBagPhotoSrc(bag))}" x="0" y="0" width="${bag.viewBoxW}" height="${bag.viewBoxH}" preserveAspectRatio="none" style="filter:${imgFilter};" />
+
+                    </g>
+
+                    <path d="${esc(dStr)}" fill="none" stroke="${rimCol}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" filter="url(#${glowId})" />
+
+                  </g>
+
+                </g>
+
+              </g>`;
+
+          } else {
+
+            els.simLiftClipPath.setAttribute('d', '');
+
+            els.simLiftLayer.innerHTML = '';
+
+          }
 
         }
 
+
+
         const sel = getSelectedItem();
 
-        if (ui.liveSim && ui.mode === 'select' && sel) {
+        if (simOn && sel) {
 
-          const bb = getShapeBounds(sel, bag.viewBoxW, bag.viewBoxH), cx = bb.x + bb.width/2, cy = bb.y + bb.height/2;
+          const bb = getShapeBounds(sel, bag.viewBoxW, bag.viewBoxH), cx = bb.x + bb.width/2, cy = bb.y + bb.height/2 - (isSelAct ? 12*su : 0);
 
-          const su = Math.max(bag.viewBoxW, bag.viewBoxH) / 1000, bw = 200*su, bh = 44*su, dg = 44*su, hr = 44*su;
+          const bw = 200*su, bh = 44*su, dg = 44*su, hr = 44*su;
 
           const gL = cx > bag.viewBoxW * 0.58, gD = cy < bag.viewBoxH * 0.3;
 
@@ -2724,7 +3136,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           els.simLeaderLayer.innerHTML = `
 
-            <circle cx="${cx}" cy="${cy}" r="${5*su}" fill="#c8ff57" stroke="#000" stroke-width="${1.5*su}" />
+            <circle cx="${cx}" cy="${cy}" r="${4.5*su}" fill="#c8ff57" stroke="#000" stroke-width="${1.5*su}" />
 
             <polyline points="${cx},${cy} ${mx},${my} ${rx + (gL ? bw : 0)},${ry + bh/2}" fill="none" stroke="#ff73b9" stroke-width="${2.2*su}" />
 
@@ -2754,7 +3166,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           const pts = ui.tracePts;
 
-          if (pts.length >= 3) html += `<path d="${ptsToSmoothPath(pts)}" fill="rgba(255,115,185,.18)" stroke="#ff73b9" stroke-width="${2.4*su}" pointer-events="none" />`;
+          if (pts.length >= 3) html += `<path d="${ptsToSmoothPath(pts)}" fill="rgba(255,115,185,.12)" stroke="#ff73b9" stroke-width="${2.4*su}" pointer-events="none" />`;
 
           else html += `<polyline points="${pts.map(p=>`${p.x},${p.y}`).join(' ')}" fill="none" stroke="#ff73b9" stroke-width="${2.4*su}" pointer-events="none" />`;
 
@@ -2764,7 +3176,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
             const st = i === 0 && pts.length >= 3;
 
-            html += `<circle cx="${p.x}" cy="${p.y}" r="${(st ? 8 : 5.5)*su}" fill="${st ? '#ff73b9' : '#c8ff57'}" stroke="#09080d" stroke-width="${2*su}" pointer-events="none" />`;
+            html += `<circle cx="${p.x}" cy="${p.y}" r="${(st ? 9 : 6)*su}" fill="${st ? '#ff73b9' : '#c8ff57'}" stroke="#09080d" stroke-width="${2*su}" pointer-events="none" />`;
 
           });
 
@@ -2772,13 +3184,13 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           els.helperCount.textContent = `${ui.tracePts.length} pts`;
 
-          html += `<polyline points="${ui.tracePts.map(p=>`${p.x},${p.y}`).join(' ')}" fill="rgba(200,255,87,.14)" stroke="#c8ff57" stroke-width="${2.5*su}" pointer-events="none" />`;
+          html += `<polyline points="${ui.tracePts.map(p=>`${p.x},${p.y}`).join(' ')}" fill="rgba(200,255,87,.1)" stroke="#c8ff57" stroke-width="${2.5*su}" pointer-events="none" />`;
 
         } else if (ui.mode === 'oval' && ui.ovalStart && ui.ovalEnd) {
 
           const pts = buildOvalPoints(ui.ovalStart, ui.ovalEnd, ui.ovalShift, bag.viewBoxW, bag.viewBoxH);
 
-          html += `<path d="${ptsToSmoothPath(pts)}" fill="rgba(200,255,87,.18)" stroke="#c8ff57" stroke-width="${2.5*su}" pointer-events="none" />`;
+          html += `<path d="${ptsToSmoothPath(pts)}" fill="rgba(200,255,87,.12)" stroke="#c8ff57" stroke-width="${2.5*su}" pointer-events="none" />`;
 
         } else if (ui.mode === 'edit') {
 
@@ -2792,7 +3204,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
               const nxt = pts[(i + 1) % pts.length], mx = (p.x + nxt.x)/2, my = (p.y + nxt.y)/2;
 
-              html += `<circle class="mid-handle" data-mid-idx="${i}" cx="${mx}" cy="${my}" r="${4.6*su}" fill="#7ae7ff" stroke="#09080d" stroke-width="${1.5*su}" />`;
+              html += `<circle class="mid-handle" data-mid-idx="${i}" cx="${mx}" cy="${my}" r="${5.5*su}" fill="#7ae7ff" stroke="#09080d" stroke-width="${1.6*su}" />`;
 
             });
 
@@ -2800,7 +3212,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
               const act = i === ui.selectedVertexIdx;
 
-              html += `<circle class="vertex-handle" data-v-idx="${i}" cx="${p.x}" cy="${p.y}" r="${(act ? 8 : 6.2)*su}" fill="${act ? '#ff73b9' : '#c8ff57'}" stroke="#09080d" stroke-width="${2*su}" />`;
+              html += `<circle class="vertex-handle" data-v-idx="${i}" cx="${p.x}" cy="${p.y}" r="${(act ? 9.5 : 7.5)*su}" fill="${act ? '#ff73b9' : '#c8ff57'}" stroke="#09080d" stroke-width="${2*su}" />`;
 
             });
 
@@ -2822,11 +3234,11 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         els.stageSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
 
-        [els.stageBgRect, els.simMaskBg, els.simSpotRect].forEach(r => { r.setAttribute('width', vw); r.setAttribute('height', vh); });
+        [els.stageBgRect, els.simSpotRect].forEach(r => { r.setAttribute('width', vw); r.setAttribute('height', vh); });
 
         const src = getBagPhotoSrc(bag);
 
-        if (els.stageImg.dataset.src !== src) { els.stageImg.src = src; els.stageImg.dataset.src = src; }
+        if (ui.lastImgSrc !== src) { els.stageImg.src = src; ui.lastImgSrc = src; ui.lastSimLiftKey = ''; }
 
         const sh = state.site.shader || { sat: 135, con: 114, hue: -12 };
 
@@ -2864,9 +3276,9 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         els.itemsList.innerHTML = bag.items.length
 
-          ? bag.items.map(it => `<button type="button" data-list-item="${esc(it.id)}" class="w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer ${it.id === ui.selectedItemId ? 'bg-panelAlt border-l-4 border-l-magenta' : 'hover:bg-panelAlt/60 border-l-4 border-l-transparent'}"><span class="truncate"><b data-row-code class="text-lime mr-1.5">${esc(it.code)}</b><span data-row-lbl>${esc(it.label)}</span></span><span data-row-wt class="shrink-0 text-[10px] text-muted">${it.weight}g</span></button>`).join('')
+          ? bag.items.map(it => `<button type="button" data-list-item="${esc(it.id)}" class="item-btn ${it.id === ui.selectedItemId ? 'active' : ''}"><span class="trunc"><b data-row-code style="color:var(--lime);margin-right:6px;">${esc(it.code)}</b><span data-row-lbl>${esc(it.label)}</span></span><span data-row-wt style="flex-shrink:0;font-size:10px;color:var(--muted);">${it.weight}g</span></button>`).join('')
 
-          : `<div class="p-3 text-center text-muted text-[11px]">No objects yet. Use + Trace, ✎ Lasso, or ⬭ Oval!</div>`;
+          : `<div style="padding:12px;text-align:center;color:var(--muted);font-size:11px;">No objects yet. Use + Trace, ✎ Lasso, or ⬭ Oval!</div>`;
 
         els.itemsList.scrollTop = prevScroll;
 
@@ -2874,9 +3286,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         const sel = getSelectedItem();
 
-        els.itemEditorBox.classList.toggle('opacity-40', !sel);
-
-        els.itemEditorBox.classList.toggle('pointer-events-none', !sel);
+        els.itemEditorBox.classList.toggle('disabled-box', !sel);
 
         [els.edLabel, els.edCode, els.edTag, els.edWeight, els.edYears, els.edLoadouts, els.edNote].forEach(inp => { inp.disabled = !sel; });
 
@@ -2910,9 +3320,9 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         els.retiredList.innerHTML = state.retired.length
 
-          ? state.retired.map(r => `<div class="p-2.5 rounded bg-bg border border-borderStrong space-y-1"><div class="flex justify-between gap-2"><b class="text-ink">${esc(r.name)}</b><button type="button" data-del-ret="${esc(r.id)}" class="text-[10px] text-magenta hover:underline cursor-pointer">Del</button></div><div class="text-[10px] text-lime">-${esc(r.weightSaved)} · → ${esc(r.replacedBy)}</div><p class="text-[10.5px] text-muted">${esc(r.reason)}</p></div>`).join('')
+          ? state.retired.map(r => `<div class="card" style="gap:4px;"><div class="card-hdr"><b>${esc(r.name)}</b><button type="button" data-del-ret="${esc(r.id)}" class="btn btn-sm btn-danger">Del</button></div><div style="font-size:10px;color:var(--lime);">-${esc(r.weightSaved)} · → ${esc(r.replacedBy)}</div><p style="font-size:10.5px;color:var(--muted);">${esc(r.reason)}</p></div>`).join('')
 
-          : `<div class="p-3 text-center text-muted">No retired items logged yet.</div>`;
+          : `<div style="padding:12px;text-align:center;color:var(--muted);">No retired items logged yet.</div>`;
 
       }
 
@@ -2940,9 +3350,9 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         els.snapsList.innerHTML = snaps.length
 
-          ? snaps.map((s, i) => `<div class="flex items-center justify-between gap-2 px-2 py-1 rounded bg-panel border border-border text-[10px]"><span class="truncate text-ink">${esc(s.label)}</span><div class="shrink-0 flex gap-1.5"><button type="button" data-snap-load="${i}" class="text-lime hover:underline cursor-pointer">Load</button><button type="button" data-snap-del="${i}" class="text-magenta hover:underline cursor-pointer">✕</button></div></div>`).join('')
+          ? snaps.map((s, i) => `<div class="card-hdr pill" style="padding:5px 8px;"><span class="trunc">${esc(s.label)}</span><div class="btn-row"><button type="button" data-snap-load="${i}" class="btn btn-sm btn-lime">Load</button><button type="button" data-snap-del="${i}" class="btn btn-sm btn-danger">✕</button></div></div>`).join('')
 
-          : `<div class="text-[10px] text-muted">No saved checkpoints yet.</div>`;
+          : `<div style="font-size:10px;color:var(--muted);">No saved checkpoints yet.</div>`;
 
       }
 
@@ -2954,7 +3364,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
 
 
-      /* --- CANVAS GEOMETRY ACTIONS & PHOTO UPLOAD --- */
+      /* --- CANVAS GEOMETRY & PHOTO UPLOAD --- */
 
       function svgPtFromEvent(e) {
 
@@ -2994,7 +3404,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         };
 
-        bag.items.push(item); ui.selectedItemId = item.id;
+        bag.items.push(item); ui.selectedItemId = item.id; ui.lastSimLiftKey = '';
 
         saveDraft(); setMode('edit'); renderBagSidebar(); showToast(`Created smooth shape "${item.label}"!`);
 
@@ -3048,15 +3458,15 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
             bag.viewBoxW = newW; bag.viewBoxH = newH; bag.hasCustomPhoto = true;
 
-            photoCache[bag.id] = cachedUrl; els.stageImg.dataset.src = '';
+            photoCache[bag.id] = cachedUrl; ui.lastImgSrc = ''; ui.lastSimLiftKey = '';
 
             savePhotosToStorage(); saveDraft(); renderAll();
 
-            showToast(`Loaded ${file.name} (${newW}×${newH}) — shapes scaled & cached!`);
+            showToast(`Loaded ${file.name} (${newW}×${newH})!`);
 
           };
 
-          im.onerror = () => showToast('Could not decode selected image file.');
+          im.onerror = () => showToast('Could not decode image (convert HEIC to JPG/PNG/WebP).');
 
           im.src = dataUrl;
 
@@ -3072,19 +3482,19 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
 
 
-      /* --- PREVIEW MODAL & DEPLOY PACK --- */
+      /* --- PREVIEW MODAL & DOWNLOAD --- */
 
       function openLivePreview() {
 
         els.previewIframe.srcdoc = buildStandaloneHTML(state, 'embedded');
 
-        els.previewModal.classList.remove('hidden'); els.previewModal.classList.add('flex');
+        els.previewModal.classList.remove('hidden');
 
       }
 
       function closeLivePreview() {
 
-        els.previewModal.classList.add('hidden'); els.previewModal.classList.remove('flex');
+        els.previewModal.classList.add('hidden');
 
         els.previewIframe.srcdoc = '';
 
@@ -3094,7 +3504,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         try {
 
-          const mode = state.site.exportMode || 'external';
+          const mode = state.site.exportMode || 'embedded';
 
           triggerDownload(new Blob([buildStandaloneHTML(state, mode)], { type: 'text/html;charset=utf-8' }), 'bag.html');
 
@@ -3104,7 +3514,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
             for (const bag of state.bags) {
 
-              await new Promise(r => setTimeout(r, 220));
+              await new Promise(r => setTimeout(r, 260));
 
               const w = await bagPhotoToWebp(bag, q, mw);
 
@@ -3112,9 +3522,9 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
             }
 
-            showToast(`Downloaded bag.html + ${state.bags.length} auto-.webp photos!`);
+            showToast(`Downloaded bag.html + ${state.bags.length} .webp files!`);
 
-          } else showToast('Downloaded single-file offline bag.html!');
+          } else showToast('Downloaded self-contained offline bag.html!');
 
         } catch (err) { showToast(`Export error: ${err.message}`); }
 
@@ -3138,6 +3548,10 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         els.btnDlPack.addEventListener('click', downloadDeployPack);
 
+        els.btnUploadPhoto.addEventListener('click', () => els.bagPhotoInput.click());
+
+        els.bagPhotoInput.addEventListener('change', handleBagPhotoUpload);
+
         els.btnDlWebp.addEventListener('click', async () => {
 
           try { const b = getActiveBag(), w = await bagPhotoToWebp(b, Number(els.webpQ.value)/100, Number(els.webpW.value)); triggerDownload(w.blob, `${b.slug}.webp`); showToast(`Saved ${b.slug}.webp (${w.kb} KB)`); }
@@ -3150,7 +3564,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         els.toolBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
-        els.btnLiveSim.addEventListener('click', () => { ui.liveSim = !ui.liveSim; renderToolButtons(); renderStage(); });
+        els.btnLiveSim.addEventListener('click', () => { ui.liveSim = !ui.liveSim; ui.lastSimLiftKey = ''; renderToolButtons(); renderStage(); });
 
         els.btnZoomIn.addEventListener('click', () => { ui.zoom = Math.min(2.6, Math.round((ui.zoom + 0.2) * 10) / 10); applyStageZoom(); });
 
@@ -3158,11 +3572,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         els.btnZoomReset.addEventListener('click', () => { ui.zoom = 1; applyStageZoom(); });
 
-        els.bagPhotoInput.addEventListener('change', handleBagPhotoUpload);
 
-
-
-        // Mode Helper Bar
 
         els.btnHelperUndo.addEventListener('click', performUndo);
 
@@ -3176,7 +3586,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           if (!it || !bag || !Array.isArray(it.pts) || it.pts.length <= 4) return;
 
-          pushUndo(); it.pts = simplifyPoints(it.pts, Math.max(bag.viewBoxW, bag.viewBoxH) * 0.012);
+          pushUndo(); it.pts = simplifyPoints(it.pts, Math.max(bag.viewBoxW, bag.viewBoxH) * 0.012); ui.lastSimLiftKey = '';
 
           saveDraft(); renderStage(); renderToolButtons(); showToast(`Simplified to ${it.pts.length} smooth points.`);
 
@@ -3186,7 +3596,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           const it = getSelectedItem(); if (!it) return;
 
-          pushUndo(); it.smooth = it.smooth === false;
+          pushUndo(); it.smooth = it.smooth === false; ui.lastSimLiftKey = '';
 
           saveDraft(); renderStage(); renderBagSidebar(); renderToolButtons();
 
@@ -3200,13 +3610,11 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
 
 
-        // Multi-Bag Management
-
         els.bagSwitcher.addEventListener('click', e => {
 
           const btn = e.target.closest('[data-bag-id]'); if (!btn) return;
 
-          state.activeBagId = btn.dataset.bagId; ui.undoStack = [];
+          state.activeBagId = btn.dataset.bagId; ui.undoStack = []; ui.lastSimLiftKey = '';
 
           const b = getActiveBag(); ui.selectedItemId = b && b.items[0] ? b.items[0].id : null;
 
@@ -3220,7 +3628,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           const nb = { id: `bag-${Date.now().toString(36)}`, slug: `new-kit-${n}`, title: `New Kit ${n}`, tag: 'CUSTOM', caption: 'Upload a flat-lay photo and trace your items.', viewBoxW: 1000, viewBoxH: 625, hasCustomPhoto: false, items: [] };
 
-          state.bags.push(nb); ensureUniqueSlugs(); state.activeBagId = nb.id; ui.selectedItemId = null; ui.undoStack = [];
+          state.bags.push(nb); ensureUniqueSlugs(); state.activeBagId = nb.id; ui.selectedItemId = null; ui.undoStack = []; ui.lastSimLiftKey = '';
 
           saveDraft(); setMode('select'); renderAll(); showToast(`Created "${nb.title}"!`);
 
@@ -3252,7 +3660,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           state.bags.push(copy); ensureUniqueSlugs(); state.activeBagId = copy.id;
 
-          ui.selectedItemId = copy.items[0] ? copy.items[0].id : null; ui.undoStack = [];
+          ui.selectedItemId = copy.items[0] ? copy.items[0].id : null; ui.undoStack = []; ui.lastSimLiftKey = '';
 
           savePhotosToStorage(); saveDraft(); renderAll(); showToast(`Duplicated "${b.title}"!`);
 
@@ -3268,13 +3676,11 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           state.activeBagId = state.bags[0].id; ui.selectedItemId = state.bags[0].items[0] ? state.bags[0].items[0].id : null;
 
-          ui.undoStack = []; savePhotosToStorage(); saveDraft(); renderAll(); showToast(`Deleted "${b.title}".`);
+          ui.undoStack = []; ui.lastSimLiftKey = ''; savePhotosToStorage(); saveDraft(); renderAll(); showToast(`Deleted "${b.title}".`);
 
         });
 
 
-
-        // Bag Metadata Inputs
 
         els.bagTitle.addEventListener('input', () => { const b = getActiveBag(); b.title = els.bagTitle.value; saveDraft(); renderBagSwitcher(); });
 
@@ -3285,8 +3691,6 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
         els.bagSlug.addEventListener('change', () => { const b = getActiveBag(); b.slug = slugify(els.bagSlug.value); ensureUniqueSlugs(); els.bagSlug.value = b.slug; saveDraft(); });
 
 
-
-        // SVG Stage Pointer Events
 
         els.stageSvg.addEventListener('pointerdown', e => {
 
@@ -3300,6 +3704,8 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
             ui.selectedItemId = sh ? sh.dataset.itemId : null;
 
+            ui.hoveredItemId = null;
+
             renderStage(); renderBagSidebar(); return;
 
           }
@@ -3310,7 +3716,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
               const first = ui.tracePts[0];
 
-              if (Math.hypot(pt.x - first.x, pt.y - first.y) <= Math.max(bag.viewBoxW, bag.viewBoxH) * 0.02) return commitNewShape(ui.tracePts, 'Traced Object');
+              if (Math.hypot(pt.x - first.x, pt.y - first.y) <= Math.max(bag.viewBoxW, bag.viewBoxH) * 0.022) return commitNewShape(ui.tracePts, 'Traced Object');
 
             }
 
@@ -3346,7 +3752,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
                 if (it.pts.length <= 3) return showToast('Shape needs at least 3 points.');
 
-                pushUndo(); it.pts.splice(idx, 1); ui.selectedVertexIdx = -1;
+                pushUndo(); it.pts.splice(idx, 1); ui.selectedVertexIdx = -1; ui.lastSimLiftKey = '';
 
                 saveDraft(); renderStage(); renderToolButtons(); return;
 
@@ -3370,11 +3776,27 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
               it.pts.splice(idx + 1, 0, { x: Math.round(((p1.x + p2.x)/2)*10)/10, y: Math.round(((p1.y + p2.y)/2)*10)/10 });
 
-              ui.selectedVertexIdx = idx + 1; saveDraft(); renderStage(); renderToolButtons(); return;
+              ui.selectedVertexIdx = idx + 1; ui.lastSimLiftKey = ''; saveDraft(); renderStage(); renderToolButtons(); return;
 
             }
 
             if (shEl) { ui.selectedItemId = shEl.dataset.itemId; ui.selectedVertexIdx = -1; renderStage(); renderBagSidebar(); renderToolButtons(); }
+
+          }
+
+        });
+
+
+
+        els.stageSvg.addEventListener('dblclick', e => {
+
+          if (ui.mode === 'trace' && ui.tracePts.length >= 3) {
+
+            e.preventDefault();
+
+            if (ui.tracePts.length > 3) ui.tracePts.pop();
+
+            commitNewShape(ui.tracePts, 'Traced Object');
 
           }
 
@@ -3440,7 +3862,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
               if (!ui.dragPushedUndo) { pushUndo(); ui.dragPushedUndo = true; }
 
-              it.pts[ui.dragVertexIdx] = pt;
+              it.pts[ui.dragVertexIdx] = pt; ui.lastSimLiftKey = '';
 
               const shapeEl = Array.from(els.shapesLayer.children).find(el => el.dataset.itemId === it.id);
 
@@ -3508,8 +3930,6 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
 
 
-        // Items List & Flicker-Free Editor Inputs
-
         els.itemsList.addEventListener('click', e => {
 
           const btn = e.target.closest('[data-list-item]'); if (!btn) return;
@@ -3568,15 +3988,13 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           pushUndo(); bag.items = bag.items.filter(i => i.id !== sel.id);
 
-          ui.selectedItemId = bag.items[0] ? bag.items[0].id : null;
+          ui.selectedItemId = bag.items[0] ? bag.items[0].id : null; ui.lastSimLiftKey = '';
 
           saveDraft(); renderAll(); showToast(`Deleted "${sel.label}".`);
 
         });
 
 
-
-        // Retired Tab
 
         els.retiredForm.addEventListener('submit', e => {
 
@@ -3608,8 +4026,6 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
 
 
-        // GitHub Tab
-
         [els.ghOwner, els.ghRepo, els.ghBranch, els.ghPath, els.ghToken, els.ghRemember].forEach(el => el.addEventListener('change', saveGhConfig));
 
         els.webpQ.addEventListener('input', () => { els.webpQLbl.textContent = `${els.webpQ.value}%`; });
@@ -3623,8 +4039,6 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
         els.btnGhPublish.addEventListener('click', publishToGithub);
 
 
-
-        // Site, Shader, Snapshots & Raw JSON
 
         els.siteTitle.addEventListener('input', () => { state.site.title = els.siteTitle.value; saveDraft(); });
 
@@ -3640,13 +4054,13 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           els.shSatLbl.textContent = `${state.site.shader.sat}%`; els.shConLbl.textContent = `${state.site.shader.con}%`; els.shHueLbl.textContent = `${state.site.shader.hue}°`;
 
-          saveDraft(); renderStage();
+          ui.lastSimLiftKey = ''; saveDraft(); renderStage();
 
         };
 
         [els.shSat, els.shCon, els.shHue].forEach(el => el.addEventListener('input', syncShader));
 
-        els.btnShaderReset.addEventListener('click', () => { state.site.shader = { sat: 135, con: 114, hue: -12 }; saveDraft(); renderSiteTab(); renderStage(); });
+        els.btnShaderReset.addEventListener('click', () => { state.site.shader = { sat: 135, con: 114, hue: -12 }; ui.lastSimLiftKey = ''; saveDraft(); renderSiteTab(); renderStage(); });
 
         els.btnSaveSnap.addEventListener('click', () => {
 
@@ -3674,7 +4088,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
               try {
 
-                state = normalizeState(snap.data); ensureUniqueSlugs(); ui.undoStack = [];
+                state = normalizeState(snap.data); ensureUniqueSlugs(); ui.undoStack = []; ui.lastImgSrc = ''; ui.lastSimLiftKey = '';
 
                 const ab = getActiveBag(); ui.selectedItemId = ab && ab.items[0] ? ab.items[0].id : null;
 
@@ -3704,7 +4118,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           try {
 
-            state = normalizeState(JSON.parse(els.rawJson.value)); ensureUniqueSlugs(); prunePhotoCache(); ui.undoStack = [];
+            state = normalizeState(JSON.parse(els.rawJson.value)); ensureUniqueSlugs(); prunePhotoCache(); ui.undoStack = []; ui.lastImgSrc = ''; ui.lastSimLiftKey = '';
 
             const ab = getActiveBag(); ui.selectedItemId = ab && ab.items[0] ? ab.items[0].id : null;
 
@@ -3716,7 +4130,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         els.btnResetDemo.addEventListener('click', () => {
 
-          photoCache = {}; els.stageImg.dataset.src = '';
+          photoCache = {}; ui.lastImgSrc = ''; ui.lastSimLiftKey = '';
 
           try { localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(PHOTO_KEY); } catch (_) {}
 
@@ -3730,15 +4144,13 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
 
 
-        // Preview Modal Controls
-
         els.btnVpDesk.addEventListener('click', () => {
 
           els.previewIframe.style.width = '100%';
 
-          els.btnVpDesk.className = 'px-2.5 py-1 bg-lime text-[#09080d] font-bold cursor-pointer';
+          els.btnVpDesk.style.cssText = 'background:var(--lime);color:#09080d;';
 
-          els.btnVpMob.className = 'px-2.5 py-1 text-muted hover:text-ink cursor-pointer';
+          els.btnVpMob.style.cssText = '';
 
         });
 
@@ -3746,9 +4158,9 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           els.previewIframe.style.width = '390px';
 
-          els.btnVpMob.className = 'px-2.5 py-1 bg-lime text-[#09080d] font-bold cursor-pointer';
+          els.btnVpMob.style.cssText = 'background:var(--lime);color:#09080d;';
 
-          els.btnVpDesk.className = 'px-2.5 py-1 text-muted hover:text-ink cursor-pointer';
+          els.btnVpDesk.style.cssText = '';
 
         });
 
@@ -3764,15 +4176,13 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
         els.btnPrevDl.addEventListener('click', () => {
 
-          triggerDownload(new Blob([buildStandaloneHTML(state, state.site.exportMode || 'external')], { type: 'text/html;charset=utf-8' }), 'bag.html');
+          triggerDownload(new Blob([buildStandaloneHTML(state, state.site.exportMode || 'embedded')], { type: 'text/html;charset=utf-8' }), 'bag.html');
 
           showToast('Downloaded standalone bag.html!');
 
         });
 
 
-
-        // Keyboard Shortcuts
 
         document.addEventListener('keydown', e => {
 
@@ -3808,7 +4218,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
               if (it.pts.length <= 3) return showToast('Shape needs at least 3 points.');
 
-              pushUndo(); it.pts.splice(ui.selectedVertexIdx, 1); ui.selectedVertexIdx = -1;
+              pushUndo(); it.pts.splice(ui.selectedVertexIdx, 1); ui.selectedVertexIdx = -1; ui.lastSimLiftKey = '';
 
               saveDraft(); renderStage(); renderToolButtons();
 
@@ -3824,7 +4234,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
             if (it && bag && it.pts[ui.selectedVertexIdx]) {
 
-              e.preventDefault(); pushUndo();
+              e.preventDefault(); if (!e.repeat) pushUndo();
 
               const step = e.shiftKey ? 10 : 2, p = it.pts[ui.selectedVertexIdx];
 
@@ -3836,7 +4246,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
               if (e.key === 'ArrowRight') p.x = Math.min(bag.viewBoxW, p.x + step);
 
-              saveDraft(); renderStage();
+              ui.lastSimLiftKey = ''; saveDraft(); renderStage();
 
             }
 
@@ -3856,15 +4266,13 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
 
           else if (k === 'e') setMode('edit');
 
-          else if (k === 'v') { ui.liveSim = !ui.liveSim; renderToolButtons(); renderStage(); }
+          else if (k === 'v') { ui.liveSim = !ui.liveSim; ui.lastSimLiftKey = ''; renderToolButtons(); renderStage(); }
 
         });
 
       }
 
 
-
-      /* --- BOOTSTRAP --- */
 
       function init() {
 
@@ -3885,8 +4293,6 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
           switchTab('bag'); bindEvents(); renderAll();
 
         } catch (err) {
-
-          console.error('Studio init error:', err);
 
           showToast(`Init error: ${err.message}`);
 
