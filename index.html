@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en" data-theme="void">
+<html lang="en" data-theme="void" data-mobile="false">
 
 <head>
 
@@ -50,7 +50,7 @@
 
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body { height: 100%; }
 
@@ -86,6 +86,8 @@
 
     button, input, select, textarea { font-family: inherit; color: inherit; }
 
+    button { touch-action: manipulation; }
+
     .btn {
 
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -98,8 +100,6 @@
 
     }
 
-    .btn:hover { border-color: var(--ink); }
-
     .btn:active { transform: translateY(1px); }
 
     .btn-sm { padding: 4px 10px; font-size: 11px; }
@@ -108,15 +108,9 @@
 
     .btn-accent { background: var(--accent); border-color: var(--accent); color: #0c0b0f; }
 
-    .btn-accent:hover { filter: brightness(1.06); border-color: var(--accent); }
-
     .btn-rose { background: var(--rose); border-color: var(--rose); color: #0c0b0f; }
 
-    .btn-rose:hover { filter: brightness(1.06); border-color: var(--rose); }
-
     .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
-
-    .btn-ghost:hover { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
 
     .btn-outline-accent { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
@@ -126,11 +120,47 @@
 
     .btn-dashed { background: transparent; border-style: dashed; border-color: var(--line-strong); color: var(--muted); }
 
-    .btn-dashed:hover { border-color: var(--accent); color: var(--accent); }
-
     .btn-full { width: 100%; border-radius: 8px; }
 
     .btn[disabled] { opacity: .45; pointer-events: none; }
+
+
+
+    @media (hover: hover) and (pointer: fine) {
+
+      .btn:hover { border-color: var(--ink); }
+
+      .btn-accent:hover { filter: brightness(1.06); border-color: var(--accent); }
+
+      .btn-rose:hover { filter: brightness(1.06); border-color: var(--rose); }
+
+      .btn-ghost:hover { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+
+      .btn-dashed:hover { border-color: var(--accent); color: var(--accent); }
+
+      .tool-seg .tool-btn:hover { color: var(--ink); }
+
+      .zoom-grp button:hover { color: var(--ink); }
+
+      .console-shape:hover { fill: transparent; stroke: var(--accent); stroke-dasharray: none; stroke-width: 2.5; }
+
+      .sim-active .console-shape:hover { fill: transparent; stroke: transparent; stroke-dasharray: none; }
+
+      .item-btn:hover { background: var(--surface-2); }
+
+      .mid-handle:hover { opacity: 1; }
+
+    }
+
+
+
+    [data-mobile="true"] .btn { min-height: 36px; padding: 7px 13px; }
+
+    [data-mobile="true"] .btn-sm { min-height: 32px; padding: 5px 11px; }
+
+    [data-mobile="true"] .item-btn { padding: 12px 12px; }
+
+    [data-mobile="true"] .stage-scroll { padding: 12px; }
 
 
 
@@ -212,8 +242,6 @@
 
     .tool-seg .tool-btn { border: none; border-radius: 7px; background: transparent; color: var(--muted); padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
 
-    .tool-seg .tool-btn:hover { color: var(--ink); }
-
     .tool-seg .tool-btn.active { background: var(--accent); color: #0c0b0f; }
 
 
@@ -221,8 +249,6 @@
     .zoom-grp { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--bg); overflow: hidden; }
 
     .zoom-grp button { border: none; background: transparent; color: var(--muted); padding: 5px 9px; cursor: pointer; font-size: 11px; font-weight: 700; }
-
-    .zoom-grp button:hover { color: var(--ink); }
 
     .zoom-val { padding: 0 5px; font-size: 10.5px; color: var(--ink); }
 
@@ -250,13 +276,17 @@
 
       border: 1px solid var(--line-strong); border-radius: 12px;
 
-      box-shadow: var(--elev); background: #0a090d; touch-action: none; overflow: hidden;
+      box-shadow: var(--elev); background: #0a090d; touch-action: manipulation; overflow: hidden;
 
     }
 
+    .mode-draw .flatlay-wrap, .mode-edit .flatlay-wrap { touch-action: none; }
+
     .flatlay-img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
 
-    .flatlay-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; touch-action: none; overflow: visible; }
+    .flatlay-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; touch-action: manipulation; overflow: visible; }
+
+    .mode-draw .flatlay-overlay, .mode-edit .flatlay-overlay { touch-action: none; }
 
 
 
@@ -272,8 +302,6 @@
 
     }
 
-    .console-shape:hover { fill: transparent; stroke: var(--accent); stroke-dasharray: none; stroke-width: 2.5; }
-
     .console-shape.is-selected { fill: transparent; stroke: var(--rose); stroke-dasharray: none; stroke-width: 2.8; }
 
 
@@ -281,8 +309,6 @@
     /* Live Sim: zero overcast over photo; 3D lifted cutout renders crisp pixels + glowing rim */
 
     .sim-active .console-shape,
-
-    .sim-active .console-shape:hover,
 
     .sim-active .console-shape.is-selected { fill: transparent; stroke: transparent; stroke-dasharray: none; }
 
@@ -319,8 +345,6 @@
     .vertex-handle:active { cursor: grabbing; }
 
     .mid-handle { cursor: copy; opacity: .85; }
-
-    .mid-handle:hover { opacity: 1; }
 
 
 
@@ -387,8 +411,6 @@
     }
 
     .item-btn:last-child { border-bottom: none; }
-
-    .item-btn:hover { background: var(--surface-2); }
 
     .item-btn.active { background: var(--surface-2); border-left-color: var(--rose); }
 
@@ -505,6 +527,8 @@
       </div>
 
       <div class="row">
+
+        <span id="device-badge" class="pill-info mono">Desktop</span>
 
         <span id="stage-dims" class="pill-info mono">1000×625</span>
 
@@ -720,8 +744,6 @@
 
       <div id="tab-archive" class="side-panel">
 
-        <!-- Active Folder Editor (visible when a folder is selected) -->
-
         <div id="folder-editor-card" class="card">
 
           <div class="card-hdr">
@@ -753,8 +775,6 @@
         </div>
 
 
-
-        <!-- Active Photo Card -->
 
         <div class="card">
 
@@ -800,8 +820,6 @@
 
 
 
-        <!-- Traced Interactive Objects on Photo -->
-
         <div style="display:flex;flex-direction:column;gap:6px;">
 
           <div class="card-hdr">
@@ -817,8 +835,6 @@
         </div>
 
 
-
-        <!-- Selected Object Editor -->
 
         <div id="item-editor-box" class="card card-rose">
 
@@ -846,7 +862,7 @@
 
           </div>
 
-          <div><label class="lbl">Note</label><textarea id="ed-note" rows="3" class="txt" placeholder="Story or details revealed when hovered or clicked..."></textarea></div>
+          <div><label class="lbl">Note</label><textarea id="ed-note" rows="3" class="txt" placeholder="Story or details revealed when hovered or tapped..."></textarea></div>
 
         </div>
 
@@ -1110,7 +1126,7 @@
 
         <strong style="font-size:13px;">Visitor Gallery Preview</strong>
 
-        <span style="font-size:11.5px;color:var(--muted);">Read-only standalone page — zero studio code</span>
+        <span style="font-size:11.5px;color:var(--muted);">Read-only standalone page — auto-detects mobile &amp; 1-tap toggle</span>
 
       </div>
 
@@ -1178,7 +1194,7 @@
 
         mode: 'select', activeFolderFilter: 'ALL', selectedItemId: null, hoveredItemId: null,
 
-        liveSim: false, zoom: 1, theme: 'void', activeTab: 'archive', ghBusy: false,
+        liveSim: false, zoom: 1, theme: 'void', activeTab: 'archive', ghBusy: false, isMobile: false,
 
         tracePts: [], cursorPt: null, lassoActive: false,
 
@@ -1204,7 +1220,7 @@
 
         photoSwitcher: $('photo-switcher'), btnNewPhoto: $('btn-new-photo'),
 
-        stageDims: $('stage-dims'), autosaveBadge: $('autosave-badge'),
+        deviceBadge: $('device-badge'), stageDims: $('stage-dims'), autosaveBadge: $('autosave-badge'),
 
         toolBtns: document.querySelectorAll('.tool-btn'),
 
@@ -1279,6 +1295,40 @@
         btnPrevDl: $('btn-prev-dl'), btnClosePreview: $('btn-close-preview'), toast: $('toast'),
 
       };
+
+
+
+      /* --- MOBILE / TOUCH DETECTION --- */
+
+      function detectMobile() {
+
+        const coarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+        const noHover = Boolean(window.matchMedia && window.matchMedia('(hover: none)').matches);
+
+        const touchCap = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+        const uaMob = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent || '');
+
+        return Boolean(coarse || noHover || uaMob || (window.innerWidth <= 768 && touchCap) || window.innerWidth <= 640);
+
+      }
+
+      function syncDeviceMode() {
+
+        ui.isMobile = detectMobile();
+
+        document.documentElement.setAttribute('data-mobile', ui.isMobile ? 'true' : 'false');
+
+        if (els.deviceBadge) {
+
+          els.deviceBadge.textContent = ui.isMobile ? 'Mobile · 1-Tap' : 'Desktop';
+
+          els.deviceBadge.style.color = ui.isMobile ? 'var(--sky)' : 'var(--muted)';
+
+        }
+
+      }
 
 
 
@@ -1514,7 +1564,7 @@
 
               title: 'Hospital Rotation Kit', category: 'Flat-Lay', meta: 'Nov 2026 · Ward B',
 
-              caption: 'Everything carried through a 24-hour ward rotation—hover any object to lift it off the mat.',
+              caption: 'Everything carried through a 24-hour ward rotation—hover or tap any object to lift it off the mat.',
 
               viewBoxW: 1000, viewBoxH: 625, hasCustomPhoto: false,
 
@@ -1662,8 +1712,6 @@
 
 
 
-        // Graceful support for both v8 (folders+photos) and older v7 (bags) JSON imports
-
         const rawFolders = Array.isArray(raw.folders) && raw.folders.length ? raw.folders : [{ id: 'fld-general', slug: 'collection', name: 'Collection', description: 'Imported gallery archive.' }];
 
         const seenF = new Set();
@@ -1766,7 +1814,7 @@
 
 
 
-      /* --- REFINED EDITORIAL PROCEDURAL DEMO ARTWORK --- */
+      /* --- PROCEDURAL DEMO ARTWORK --- */
 
       function getPhotoSrc(photo) {
 
@@ -1783,8 +1831,6 @@
         const ctx = cv.getContext('2d');
 
 
-
-        // Soft studio matte backdrop
 
         const moods = [['#24202e','#131118'],['#1e2629','#101417'],['#2a2224','#141012'],['#202620','#101411']];
 
@@ -1831,8 +1877,6 @@
           });
 
         } else {
-
-          // Atmospheric gallery still-life placeholder for non-traced photos
 
           const glow = ctx.createRadialGradient(W * 0.62, H * 0.42, 10, W * 0.62, H * 0.42, W * 0.36);
 
@@ -2374,7 +2418,7 @@
 
          ISOLATED EDITORIAL VISITOR GALLERY GENERATOR (ZERO STUDIO CODE)
 
-         Folders + Categories + Live Search + 3D Lift & Glowing Rim Inspection
+         Auto Mobile Detection + True 1-Tap Choose & Unchoose + 3D Lift Rim
 
          ===================================================================== */
 
@@ -2444,7 +2488,7 @@
 
 }
 
-*{box-sizing:border-box;margin:0;padding:0;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 
 body{background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased;transition:background .22s,color .22s;}
 
@@ -2454,11 +2498,13 @@ body{background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",syste
 
 button,input{font-family:inherit;color:inherit;}
 
+button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
+
 
 
 /* Top Navigation */
 
-.nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+.nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
 
 .nav-in{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}
 
@@ -2478,9 +2524,7 @@ button,input{font-family:inherit;color:inherit;}
 
 .search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);pointer-events:none;}
 
-.pill-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--line2);background:var(--surf);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s;}
-
-.pill-btn:hover{border-color:var(--ink);}
+.pill-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--line2);background:var(--surf);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s;}
 
 .pill-btn.active{background:var(--ink);color:var(--bg);border-color:var(--ink);}
 
@@ -2496,7 +2540,7 @@ button,input{font-family:inherit;color:inherit;}
 
 .hero{max-width:680px;margin-bottom:32px;}
 
-.hero h1{font-size:clamp(34px,5vw,52px);font-weight:500;line-height:1.05;letter-spacing:-.015em;}
+.hero h1{font-size:clamp(32px,5vw,52px);font-weight:500;line-height:1.05;letter-spacing:-.015em;}
 
 .hero p{margin-top:10px;font-size:15px;color:var(--muted);line-height:1.6;}
 
@@ -2519,8 +2563,6 @@ button,input{font-family:inherit;color:inherit;}
   transition:transform .2s ease,border-color .2s ease,background .2s ease;
 
 }
-
-.fld-card:hover{transform:translateY(-2px);border-color:var(--line2);background:var(--surf2);}
 
 .fld-card.active{border-color:var(--acc);background:var(--surf2);}
 
@@ -2546,9 +2588,7 @@ button,input{font-family:inherit;color:inherit;}
 
 .cat-pills{display:flex;flex-wrap:wrap;gap:7px;}
 
-.cat-pill{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;}
-
-.cat-pill:hover{color:var(--ink);border-color:var(--line2);}
+.cat-pill{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;}
 
 .cat-pill.active{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;}
 
@@ -2558,7 +2598,7 @@ button,input{font-family:inherit;color:inherit;}
 
 .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:26px;}
 
-.ph-card{cursor:pointer;display:flex;flex-direction:column;gap:11px;group:true;}
+.ph-card{cursor:pointer;display:flex;flex-direction:column;gap:11px;}
 
 .ph-frame{
 
@@ -2570,11 +2610,7 @@ button,input{font-family:inherit;color:inherit;}
 
 }
 
-.ph-card:hover .ph-frame{transform:translateY(-4px);border-color:var(--line2);}
-
 .ph-frame img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(${sh.sat}%) contrast(${sh.con}%) hue-rotate(${sh.hue}deg);transition:transform .5s cubic-bezier(.22,1,.36,1);}
-
-.ph-card:hover .ph-frame img{transform:scale(1.028);}
 
 .ph-badge{
 
@@ -2596,6 +2632,26 @@ button,input{font-family:inherit;color:inherit;}
 
 
 
+/* Hover styles ONLY on real hover-capable pointers (fixes iOS Safari double-tap bug!) */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .pill-btn:hover{border-color:var(--ink);}
+
+  .fld-card:hover{transform:translateY(-2px);border-color:var(--line2);background:var(--surf2);}
+
+  .cat-pill:hover{color:var(--ink);border-color:var(--line2);}
+
+  .ph-card:hover .ph-frame{transform:translateY(-4px);border-color:var(--line2);}
+
+  .ph-card:hover .ph-frame img{transform:scale(1.028);}
+
+  .obj-row:hover{background:var(--surf);}
+
+}
+
+
+
 /* Detail Inspection View */
 
 .detail-layout{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:1fr;min-height:calc(100vh - 61px);}
@@ -2612,7 +2668,7 @@ button,input{font-family:inherit;color:inherit;}
 
 .grade-on .fl-img,.grade-on .lift-img{filter:saturate(${sh.sat}%) contrast(${sh.con}%) hue-rotate(${sh.hue}deg);}
 
-.fl-svg{position:absolute;inset:0;width:100%;height:100%;z-index:10;overflow:visible;}
+.fl-svg{position:absolute;inset:0;width:100%;height:100%;z-index:10;overflow:visible;touch-action:manipulation;}
 
 .v-shape{fill:transparent;stroke:transparent;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:stroke .16s;}
 
@@ -2630,9 +2686,9 @@ button,input{font-family:inherit;color:inherit;}
 
 .pill-hov{position:absolute;z-index:30;pointer-events:none;padding:6px 12px;border-radius:999px;background:rgba(14,13,18,.88);backdrop-filter:blur(10px);color:#f0ebe2;border:1px solid rgba(210,255,107,.5);box-shadow:0 10px 26px rgba(0,0,0,.45);font-size:12px;font-weight:600;white-space:nowrap;display:none;}
 
-.loupe-rst{position:absolute;top:12px;right:12px;z-index:35;display:none;padding:6px 12px;border-radius:999px;background:rgba(14,13,18,.88);backdrop-filter:blur(8px);border:1px solid var(--rose);color:var(--rose);font-size:11px;font-weight:600;cursor:pointer;}
+.loupe-rst{position:absolute;top:12px;right:12px;z-index:35;display:none;padding:7px 13px;border-radius:999px;background:rgba(14,13,18,.88);backdrop-filter:blur(8px);border:1px solid var(--rose);color:var(--rose);font-size:11px;font-weight:600;cursor:pointer;}
 
-.stage-hint{width:100%;max-width:980px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:11.5px;color:var(--muted);}
+.stage-hint{width:100%;max-width:980px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:11.5px;color:var(--muted);}
 
 
 
@@ -2654,13 +2710,63 @@ button,input{font-family:inherit;color:inherit;}
 
 .obj-list-hdr{padding:10px 20px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;}
 
-.obj-row{width:100%;padding:11px 20px;border:none;border-bottom:1px solid var(--line);border-left:3px solid transparent;background:transparent;color:var(--ink);text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;transition:background .12s;}
-
-.obj-row:hover{background:var(--surf);}
+.obj-row{width:100%;padding:12px 20px;border:none;border-bottom:1px solid var(--line);border-left:3px solid transparent;background:transparent;color:var(--ink);text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;transition:background .12s;}
 
 .obj-row.is-sel{background:var(--surf2);border-left-color:var(--rose);}
 
-.empty-box{padding:56px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:14px;}`;
+.empty-box{padding:56px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:14px;}
+
+
+
+/* Auto-Detected Mobile Layout Adaptations */
+
+[data-mobile="true"] .nav-in{padding:10px 14px;gap:8px;}
+
+[data-mobile="true"] .brand-name{font-size:21px;}
+
+[data-mobile="true"] .pill-btn{min-height:38px;padding:7px 12px;font-size:11.5px;}
+
+[data-mobile="true"] .search-box{flex:1;min-width:140px;}
+
+[data-mobile="true"] .search-inp,[data-mobile="true"] .search-inp:focus{width:100%;min-height:38px;font-size:13px;}
+
+[data-mobile="true"] .wrap{padding:20px 14px 56px;}
+
+[data-mobile="true"] .hero{margin-bottom:22px;}
+
+[data-mobile="true"] .folders-grid{
+
+  display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;
+
+  gap:10px;margin-bottom:22px;padding-bottom:6px;-webkit-overflow-scrolling:touch;
+
+}
+
+[data-mobile="true"] .fld-card{flex:0 0 215px;scroll-snap-align:start;padding:10px;}
+
+[data-mobile="true"] .fld-thumb{width:46px;height:46px;}
+
+[data-mobile="true"] .filter-bar{padding-bottom:12px;margin-bottom:18px;gap:8px;}
+
+[data-mobile="true"] .cat-pills{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;max-width:100%;-webkit-overflow-scrolling:touch;}
+
+[data-mobile="true"] .cat-pill{min-height:34px;padding:6px 13px;}
+
+[data-mobile="true"] .photo-grid{grid-template-columns:1fr;gap:22px;}
+
+[data-mobile="true"] .stage-pane{padding:12px 12px 10px;justify-content:flex-start;}
+
+[data-mobile="true"] .stage-vp{border-radius:12px;}
+
+[data-mobile="true"] .stage-hint{font-size:11px;margin-top:8px;flex-wrap:wrap;}
+
+[data-mobile="true"] .side-top{padding:16px 14px;gap:14px;}
+
+[data-mobile="true"] .obj-list-wrap{max-height:none;}
+
+[data-mobile="true"] .obj-row{min-height:46px;padding:12px 14px;}
+
+[data-mobile="true"] .pill-hov{display:none !important;}`;
 
 
 
@@ -2670,11 +2776,29 @@ button,input{font-family:inherit;color:inherit;}
 
   const DATA=${safeJson};
 
-  const st={view:'gallery',folderId:'ALL',cat:'ALL',query:'',photoSlug:null,selId:null,hovId:null,spot:true,xray:false,loupe:false,zoomed:false,grade:true,theme:DATA.site.defaultTheme||'void',lastLiftKey:''};
+  function detectMob(){
+
+    const coarse=Boolean(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+
+    const noHov=Boolean(window.matchMedia&&window.matchMedia('(hover: none)').matches);
+
+    const touchCap=('ontouchstart' in window)||(navigator.maxTouchPoints>0);
+
+    const ua=/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent||'');
+
+    return Boolean(coarse||noHov||ua||(window.innerWidth<=768&&touchCap)||window.innerWidth<=640);
+
+  }
+
+  const st={view:'gallery',folderId:'ALL',cat:'ALL',query:'',photoSlug:null,selId:null,hovId:null,spot:true,xray:false,loupe:false,zoomed:false,grade:true,theme:DATA.site.defaultTheme||'void',isMobile:detectMob(),lastLiftKey:'',lastTouchTap:0};
 
   try{const t=localStorage.getItem('z3_gal_theme');if(t==='void'||t==='paper')st.theme=t;}catch(_){}
 
   document.documentElement.setAttribute('data-theme',st.theme);
+
+  document.documentElement.setAttribute('data-mobile',st.isMobile?'true':'false');
+
+
 
   const root=document.getElementById('app');
 
@@ -2685,6 +2809,8 @@ button,input{font-family:inherit;color:inherit;}
   const getFolder=id=>DATA.folders.find(f=>f.id===id)||null;
 
   const curPhoto=()=>DATA.photos.find(p=>p.slug===st.photoSlug)||null;
+
+
 
   function filteredPhotos(){
 
@@ -2756,6 +2882,52 @@ button,input{font-family:inherit;color:inherit;}
 
 
 
+  /* One-Tap Choose & Unchoose */
+
+  function toggleSelect(id, fromList){
+
+    const p=curPhoto(); if(!p)return;
+
+    const pill=document.getElementById('v-pill');
+
+    st.hovId=null;
+
+    if(pill)pill.style.display='none';
+
+    if(!id||st.selId===id){
+
+      st.selId=null;
+
+      resetLoupe();
+
+      setHash(p.slug);
+
+      updateInteractive();
+
+    } else {
+
+      st.selId=id;
+
+      setHash(p.slug+'/'+st.selId);
+
+      updateInteractive();
+
+      if(st.loupe)zoomTo(st.selId);
+
+      if(fromList&&st.isMobile){
+
+        const vp=document.getElementById('v-vp');
+
+        if(vp&&vp.getBoundingClientRect().top<0)vp.scrollIntoView({behavior:'smooth',block:'nearest'});
+
+      }
+
+    }
+
+  }
+
+
+
   function updateInteractive(){
 
     const p=curPhoto(); if(!p)return;
@@ -2775,8 +2947,6 @@ button,input{font-family:inherit;color:inherit;}
     if(sr)sr.setAttribute('opacity',(st.spot&&actItem)?'1':'0');
 
 
-
-    // Pure 3D Lift + Glowing Rim + Zero Overcast
 
     const liftLayer=document.getElementById('v-lift-layer'), clipPath=document.getElementById('v-lift-clip-path');
 
@@ -2826,7 +2996,7 @@ button,input{font-family:inherit;color:inherit;}
 
         spotSlot.innerHTML='<div class="spot-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span class="mono" style="font-size:10px;color:'+(isHovOnly?'var(--acc)':'var(--rose)')+';letter-spacing:.08em;">'+(isHovOnly?'● PREVIEW':'● SELECTED')+'</span>'
 
-          +(st.selId?'<button id="v-clr-sel" style="border:none;background:transparent;color:var(--muted);font-size:11px;cursor:pointer;">Clear ✕</button>':'')+'</div>'
+          +(st.selId?'<button id="v-clr-sel" style="border:none;background:transparent;color:var(--muted);font-size:11.5px;padding:4px 6px;cursor:pointer;">Unselect ✕</button>':'')+'</div>'
 
           +'<div><h3 class="serif" style="font-size:25px;font-weight:600;line-height:1.1;">'+esc(actItem.label)+'</h3>'
 
@@ -2842,13 +3012,17 @@ button,input{font-family:inherit;color:inherit;}
 
         const clr=document.getElementById('v-clr-sel');
 
-        if(clr)clr.onclick=()=>{st.selId=null;st.hovId=null;resetLoupe();setHash(p.slug);updateInteractive();};
+        if(clr)clr.onclick=()=>toggleSelect(null,false);
 
       } else {
 
         spotSlot.innerHTML=p.items.length
 
-          ?'<div style="padding:14px 16px;border-radius:12px;border:1px dashed var(--line2);font-size:12px;color:var(--muted);line-height:1.55;">Hover any traced object on the photograph to lift it into focus, or click to lock its details.</div>'
+          ?'<div style="padding:14px 16px;border-radius:12px;border:1px dashed var(--line2);font-size:12px;color:var(--muted);line-height:1.55;">'
+
+            +(st.isMobile?'Tap any object on the photograph to lift it into focus. Tap the same object again (or the background) to release it.':'Hover any traced object on the photograph to lift it into focus, or click to select / unselect.')
+
+            +'</div>'
 
           :'';
 
@@ -2878,7 +3052,7 @@ button,input{font-family:inherit;color:inherit;}
 
     root.innerHTML='<header class="nav"><div class="nav-in"><a class="brand" id="v-home"><span class="brand-name serif">'+esc(DATA.site.title)+'</span><span class="brand-sub mono">archive</span></a>'
 
-      +'<div class="nav-acts"><div class="search-box"><span class="search-ico">⌕</span><input id="v-search" class="search-inp" type="search" value="'+esc(st.query)+'" placeholder="Search archive..." /></div>'
+      +'<div class="nav-acts" style="'+(st.isMobile?'flex:1;justify-content:flex-end;':'')+'"><div class="search-box"><span class="search-ico">⌕</span><input id="v-search" class="search-inp" type="search" value="'+esc(st.query)+'" placeholder="Search archive..." /></div>'
 
       +'<button id="v-theme" class="pill-btn">'+(st.theme==='void'?'◐ Paper':'◑ Obsidian')+'</button></div></div></header>'
 
@@ -2950,7 +3124,7 @@ button,input{font-family:inherit;color:inherit;}
 
       st.photoSlug=el.dataset.openPh; st.view='detail'; st.selId=null; st.hovId=null; st.zoomed=false; st.lastLiftKey='';
 
-      setHash(st.photoSlug); render();
+      setHash(st.photoSlug); render(); window.scrollTo(0,0);
 
     });
 
@@ -2992,7 +3166,7 @@ button,input{font-family:inherit;color:inherit;}
 
       +(hasObj?'<button id="v-spot" class="pill-btn '+(st.spot?'on-acc':'')+'">Dim BG</button><button id="v-xray" class="pill-btn '+(st.xray?'active':'')+'">Outlines</button><button id="v-loupe" class="pill-btn '+(st.loupe?'on-rose':'')+'">Loupe</button>':'')
 
-      +'<button id="v-grade" class="pill-btn '+(st.grade?'active':'')+'">Tone</button><button id="v-theme" class="pill-btn">'+(st.theme==='void'?'◐ Paper':'◑ Obsidian')+'</button></div></div></header>'
+      +'<button id="v-grade" class="pill-btn '+(st.grade?'active':'')+'">Tone</button><button id="v-theme" class="pill-btn">'+(st.theme==='void'?'◐':'◑')+'</button></div></div></header>'
 
       +'<div class="detail-layout"><section class="stage-pane"><div id="v-vp" class="stage-vp"><button id="v-loupe-rst" class="loupe-rst">Reset Zoom 1×</button>'
 
@@ -3018,7 +3192,7 @@ button,input{font-family:inherit;color:inherit;}
 
       +'</g></svg></div><div id="v-pill" class="pill-hov"></div></div>'
 
-      +'<div class="stage-hint"><span>'+(p.meta?esc(p.meta):esc(p.category||'Gallery'))+'</span><span>'+(hasObj?'Hover to lift · Click to lock · ← / → step':'Use ‹ / › to browse folder')+'</span></div></section>'
+      +'<div class="stage-hint"><span>'+(p.meta?esc(p.meta):esc(p.category||'Gallery'))+'</span><span>'+(hasObj?(st.isMobile?'Tap object to choose · Tap again to unchoose':'Hover to lift · Click to select / unselect · ← / →'):'Use ‹ / › to browse folder')+'</span></div></section>'
 
       +'<aside class="side-pane"><div class="side-top">'
 
@@ -3064,11 +3238,13 @@ button,input{font-family:inherit;color:inherit;}
 
 
 
-    const vp=document.getElementById('v-vp'), sg=document.getElementById('v-shapes'), pill=document.getElementById('v-pill'), bgR=document.getElementById('v-bg'), svgEl=document.getElementById('v-svg');
+    const vp=document.getElementById('v-vp'), sg=document.getElementById('v-shapes'), pill=document.getElementById('v-pill'), svgEl=document.getElementById('v-svg');
 
     const movePill=(e,it)=>{
 
-      if(!pill||!vp||!it)return; const r=vp.getBoundingClientRect();
+      if(st.isMobile||e.pointerType!=='mouse'||!pill||!vp||!it)return;
+
+      const r=vp.getBoundingClientRect();
 
       pill.innerHTML='<span style="color:var(--acc);">✦</span> <span style="margin-left:4px;">'+esc(it.label)+'</span>'+(it.spec?' <span style="color:var(--muted);margin-left:6px;font-weight:400;font-size:11px;">'+esc(it.spec)+'</span>':'');
 
@@ -3082,21 +3258,103 @@ button,input{font-family:inherit;color:inherit;}
 
     };
 
+
+
+    /* Desktop hover only (strictly ignored on touch / mobile so 1st tap never gets swallowed) */
+
     if(sg){
 
-      sg.addEventListener('pointerover',e=>{const s=e.target.closest('.v-shape');if(!s)return;st.hovId=s.dataset.id;updateInteractive();const it=p.items.find(x=>x.id===st.hovId);if(it&&it.id!==st.selId)movePill(e,it);});
+      sg.addEventListener('pointerover',e=>{
 
-      sg.addEventListener('pointermove',e=>{if(!st.hovId||st.hovId===st.selId)return;const it=p.items.find(x=>x.id===st.hovId);if(it)movePill(e,it);});
+        if(st.isMobile||e.pointerType!=='mouse')return;
 
-      sg.addEventListener('pointerout',e=>{if(!e.target.closest('.v-shape'))return;st.hovId=null;if(pill)pill.style.display='none';updateInteractive();});
+        const s=e.target.closest('.v-shape'); if(!s)return;
 
-      sg.addEventListener('click',e=>{const s=e.target.closest('.v-shape');if(!s)return;e.stopPropagation();st.selId=s.dataset.id;st.hovId=null;if(pill)pill.style.display='none';setHash(p.slug+'/'+st.selId);updateInteractive();if(st.loupe)zoomTo(st.selId);});
+        st.hovId=s.dataset.id; updateInteractive();
+
+        const it=p.items.find(x=>x.id===st.hovId);
+
+        if(it&&it.id!==st.selId)movePill(e,it);
+
+      });
+
+      sg.addEventListener('pointermove',e=>{
+
+        if(st.isMobile||e.pointerType!=='mouse'||!st.hovId||st.hovId===st.selId)return;
+
+        const it=p.items.find(x=>x.id===st.hovId); if(it)movePill(e,it);
+
+      });
+
+      sg.addEventListener('pointerout',e=>{
+
+        if(st.isMobile||e.pointerType!=='mouse'||!e.target.closest('.v-shape'))return;
+
+        st.hovId=null; if(pill)pill.style.display='none'; updateInteractive();
+
+      });
 
     }
 
-    if(svgEl)svgEl.addEventListener('pointerleave',()=>{st.hovId=null;if(pill)pill.style.display='none';updateInteractive();});
 
-    if(bgR)bgR.addEventListener('click',()=>{st.selId=null;resetLoupe();setHash(p.slug);updateInteractive();});
+
+    /* Unified 1-Tap Choose & Unchoose on SVG (Touch pointerup + Mouse click with dedup guard) */
+
+    let tapDown=null;
+
+    if(svgEl){
+
+      svgEl.addEventListener('pointerleave',e=>{
+
+        if(st.isMobile||e.pointerType!=='mouse')return;
+
+        st.hovId=null; if(pill)pill.style.display='none'; updateInteractive();
+
+      });
+
+      svgEl.addEventListener('pointerdown',e=>{
+
+        if(e.pointerType==='mouse')return;
+
+        const s=e.target.closest('.v-shape');
+
+        tapDown={x:e.clientX,y:e.clientY,id:s?s.dataset.id:null};
+
+      });
+
+      svgEl.addEventListener('pointerup',e=>{
+
+        if(e.pointerType==='mouse'||!tapDown)return;
+
+        const d=Math.hypot(e.clientX-tapDown.x,e.clientY-tapDown.y);
+
+        const hitId=tapDown.id; tapDown=null;
+
+        if(d<14){
+
+          st.lastTouchTap=Date.now();
+
+          toggleSelect(hitId,false);
+
+        }
+
+      });
+
+      svgEl.addEventListener('pointercancel',()=>{tapDown=null;});
+
+      svgEl.addEventListener('click',e=>{
+
+        if(Date.now()-st.lastTouchTap<500)return;
+
+        const s=e.target.closest('.v-shape');
+
+        toggleSelect(s?s.dataset.id:null,false);
+
+      });
+
+    }
+
+
 
     const listEl=document.getElementById('v-obj-list');
 
@@ -3104,11 +3362,23 @@ button,input{font-family:inherit;color:inherit;}
 
       listEl.querySelectorAll('[data-row-id]').forEach(btn=>{
 
-        btn.onmouseenter=()=>{st.hovId=btn.dataset.rowId;updateInteractive();};
+        btn.addEventListener('pointerenter',e=>{
 
-        btn.onmouseleave=()=>{if(st.hovId===btn.dataset.rowId){st.hovId=null;updateInteractive();}};
+          if(st.isMobile||e.pointerType!=='mouse')return;
 
-        btn.onclick=()=>{st.selId=btn.dataset.rowId;st.hovId=null;setHash(p.slug+'/'+st.selId);updateInteractive();if(st.loupe)zoomTo(st.selId);};
+          st.hovId=btn.dataset.rowId; updateInteractive();
+
+        });
+
+        btn.addEventListener('pointerleave',e=>{
+
+          if(st.isMobile||e.pointerType!=='mouse')return;
+
+          if(st.hovId===btn.dataset.rowId){st.hovId=null;updateInteractive();}
+
+        });
+
+        btn.addEventListener('click',()=>toggleSelect(btn.dataset.rowId,true));
 
       });
 
@@ -3148,7 +3418,23 @@ button,input{font-family:inherit;color:inherit;}
 
   window.addEventListener('hashchange',applyHash);
 
-  window.addEventListener('resize',()=>{if(st.zoomed&&st.selId)zoomTo(st.selId);});
+  window.addEventListener('resize',()=>{
+
+    const nextMob=detectMob();
+
+    if(nextMob!==st.isMobile){
+
+      st.isMobile=nextMob;
+
+      document.documentElement.setAttribute('data-mobile',st.isMobile?'true':'false');
+
+      st.hovId=null; render();
+
+    }
+
+    if(st.zoomed&&st.selId)zoomTo(st.selId);
+
+  });
 
   window.addEventListener('keydown',e=>{
 
@@ -3156,7 +3442,7 @@ button,input{font-family:inherit;color:inherit;}
 
     const p=curPhoto(); if(!p)return;
 
-    if(e.key==='Escape'){st.selId=null;resetLoupe();setHash(p.slug);updateInteractive();}
+    if(e.key==='Escape'){toggleSelect(null,false);}
 
     else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&p.items.length){
 
@@ -3180,7 +3466,7 @@ button,input{font-family:inherit;color:inherit;}
 
           '<!DOCTYPE html>',
 
-          `${LT}html lang="en" data-theme="${esc(studioState.site.defaultTheme || 'void')}">`,
+          `${LT}html lang="en" data-theme="${esc(studioState.site.defaultTheme || 'void')}" data-mobile="false">`,
 
           `${LT}head>`,
 
@@ -3284,7 +3570,7 @@ button,input{font-family:inherit;color:inherit;}
 
         els.btnHelperSmooth.classList.toggle('hidden', ui.mode !== 'edit' || !sel);
 
-        if (ui.mode === 'trace') { els.helperText.textContent = 'Click around object • Click first dot, double-click, or Enter to finish'; els.helperCount.textContent = `${ui.tracePts.length} pts`; }
+        if (ui.mode === 'trace') { els.helperText.textContent = 'Tap/click around object • Tap first dot, double-click, or Finish'; els.helperCount.textContent = `${ui.tracePts.length} pts`; }
 
         else if (ui.mode === 'lasso') { els.helperText.textContent = 'Drag freely around object — smooths automatically on release'; els.helperCount.textContent = `${ui.tracePts.length} pts`; }
 
@@ -3292,7 +3578,7 @@ button,input{font-family:inherit;color:inherit;}
 
         else if (ui.mode === 'edit') {
 
-          els.helperText.textContent = sel ? 'Drag lime points • Click sky dots to insert • Shift+Click or Del to remove' : 'Select an object first to edit points';
+          els.helperText.textContent = sel ? 'Drag lime points • Tap sky dots to insert • Shift+Click or Del to remove' : 'Select an object first to edit points';
 
           els.helperCount.textContent = sel ? `${(sel.pts || []).length} pts` : '0 pts';
 
@@ -3434,9 +3720,9 @@ button,input{font-family:inherit;color:inherit;}
 
             const pts = sel.pts;
 
-            pts.forEach((p, i) => { const nxt = pts[(i + 1) % pts.length]; html += `<circle class="mid-handle" data-mid-idx="${i}" cx="${(p.x+nxt.x)/2}" cy="${(p.y+nxt.y)/2}" r="${5*su}" fill="#82e3ff" stroke="#0c0b0f" stroke-width="${1.5*su}" />`; });
+            pts.forEach((p, i) => { const nxt = pts[(i + 1) % pts.length]; html += `<circle class="mid-handle" data-mid-idx="${i}" cx="${(p.x+nxt.x)/2}" cy="${(p.y+nxt.y)/2}" r="${5.5*su}" fill="#82e3ff" stroke="#0c0b0f" stroke-width="${1.5*su}" />`; });
 
-            pts.forEach((p, i) => { const act = i === ui.selectedVertexIdx; html += `<circle class="vertex-handle" data-v-idx="${i}" cx="${p.x}" cy="${p.y}" r="${(act?9:7)*su}" fill="${act?'#ff7eb6':'#d2ff6b'}" stroke="#0c0b0f" stroke-width="${1.8*su}" />`; });
+            pts.forEach((p, i) => { const act = i === ui.selectedVertexIdx; html += `<circle class="vertex-handle" data-v-idx="${i}" cx="${p.x}" cy="${p.y}" r="${(act?9.5:7.5)*su}" fill="${act?'#ff7eb6':'#d2ff6b'}" stroke="#0c0b0f" stroke-width="${1.8*su}" />`; });
 
           }
 
@@ -3469,6 +3755,8 @@ button,input{font-family:inherit;color:inherit;}
         els.flatlayWrap.classList.toggle('sim-active', ui.liveSim && ui.mode === 'select');
 
         els.flatlayWrap.classList.toggle('mode-draw', ['trace','lasso','oval'].includes(ui.mode));
+
+        els.flatlayWrap.classList.toggle('mode-edit', ui.mode === 'edit');
 
         els.shapesLayer.innerHTML = ph.items.map(it => `<path data-item-id="${esc(it.id)}" class="console-shape ${it.id === ui.selectedItemId ? 'is-selected' : ''}" d="${esc(getItemPathD(it))}" />`).join('');
 
@@ -3718,6 +4006,8 @@ button,input{font-family:inherit;color:inherit;}
 
       function bindEvents() {
 
+        window.addEventListener('resize', syncDeviceMode);
+
         els.btnTheme.addEventListener('click', () => setTheme(ui.theme === 'void' ? 'paper' : 'void'));
 
         els.btnOpenPreview.addEventListener('click', openLivePreview);
@@ -3956,7 +4246,9 @@ button,input{font-family:inherit;color:inherit;}
 
 
 
-        // SVG Stage Pointer Events
+        // SVG Stage Pointer Events (1-Tap Choose & Unchoose in Select mode)
+
+        let selectTapDown = null;
 
         els.stageSvg.addEventListener('pointerdown', e => {
 
@@ -3968,9 +4260,9 @@ button,input{font-family:inherit;color:inherit;}
 
             const sh = e.target.closest('.console-shape');
 
-            ui.selectedItemId = sh ? sh.dataset.itemId : null; ui.hoveredItemId = null;
+            selectTapDown = { x: e.clientX, y: e.clientY, id: sh ? sh.dataset.itemId : null };
 
-            renderStage(); renderArchiveSidebar(); return;
+            return;
 
           }
 
@@ -4058,6 +4350,8 @@ button,input{font-family:inherit;color:inherit;}
 
           if (ui.mode === 'select' && ui.liveSim) {
 
+            if (ui.isMobile || e.pointerType !== 'mouse') return;
+
             const sh = e.target.closest('.console-shape'), nid = sh ? sh.dataset.itemId : null;
 
             if (nid !== ui.hoveredItemId) { ui.hoveredItemId = nid; renderLiveSimOverlays(); }
@@ -4084,7 +4378,7 @@ button,input{font-family:inherit;color:inherit;}
 
             } else els.stageHoverPill.classList.add('hidden');
 
-          } else if (ui.mode === 'trace') { ui.cursorPt = pt; renderEditorOverlay(); }
+          } else if (ui.mode === 'trace' && e.pointerType === 'mouse') { ui.cursorPt = pt; renderEditorOverlay(); }
 
           else if (ui.mode === 'lasso' && ui.lassoActive) { const last = ui.tracePts[ui.tracePts.length - 1]; if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= 6) { ui.tracePts.push(pt); renderEditorOverlay(); } }
 
@@ -4117,6 +4411,26 @@ button,input{font-family:inherit;color:inherit;}
           const ph = getActivePhoto();
 
           try { if (e && e.pointerId != null) els.stageSvg.releasePointerCapture(e.pointerId); } catch (_) {}
+
+          if (ui.mode === 'select' && selectTapDown) {
+
+            const tap = selectTapDown; selectTapDown = null;
+
+            if (e && e.type === 'pointerup' && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 14) {
+
+              ui.hoveredItemId = null;
+
+              els.stageHoverPill.classList.add('hidden');
+
+              ui.selectedItemId = (!tap.id || ui.selectedItemId === tap.id) ? null : tap.id;
+
+              renderStage(); renderArchiveSidebar();
+
+            }
+
+            return;
+
+          }
 
           if (ui.mode === 'lasso' && ui.lassoActive) {
 
@@ -4154,13 +4468,17 @@ button,input{font-family:inherit;color:inherit;}
 
 
 
-        // Object List & Flicker-Free Editor
+        // Object List (1-tap choose & unchoose in Select mode) & Flicker-Free Editor
 
         els.itemsList.addEventListener('click', e => {
 
           const btn = e.target.closest('[data-list-item]'); if (!btn) return;
 
-          ui.selectedItemId = btn.dataset.listItem; ui.selectedVertexIdx = -1;
+          const id = btn.dataset.listItem;
+
+          ui.selectedItemId = (ui.mode === 'select' && ui.selectedItemId === id) ? null : id;
+
+          ui.selectedVertexIdx = -1;
 
           renderStage(); renderArchiveSidebar(); renderToolButtons();
 
@@ -4391,6 +4709,8 @@ button,input{font-family:inherit;color:inherit;}
       function init() {
 
         try {
+
+          syncDeviceMode();
 
           let t = 'void'; try { t = localStorage.getItem('z3_studio_theme_v8') || 'void'; } catch (_) {}
 
