@@ -4803,2230 +4803,604 @@ body{background:var(--bg);color:var(--ink);font-family:"Space Mono",ui-monospace
       }
 
 
-
-      /* === PASTE PART 5 DIRECTLY BELOW THIS LINE === */
-           /* -----------------------------------------------------------------------
-
-         9. CONSOLE RENDERING (Bag Bar, Stage, Editor Overlays, Sidebar)
-
-         ----------------------------------------------------------------------- */
-
-      function setTheme(t) {
-
-        ui.theme = t;
-
-        document.documentElement.setAttribute('data-theme', t);
-
-        els.btnTheme.textContent = t === 'void' ? '◐ RISO' : '◑ VOID';
-
-        try { localStorage.setItem('z3_console_theme', t); } catch (_) {}
-
-        renderSimLeader();
-
-      }
-
-
-
-      function switchTab(tab) {
-
-        ui.activeTab = tab;
-
-        els.sideTabs.forEach((btn) => {
-
-          const on = btn.dataset.tab === tab;
-
-          btn.className = `side-tab py-2.5 text-center border-b-2 cursor-pointer ${
-
-            on ? 'border-lime text-lime bg-panel' : 'border-transparent text-muted hover:text-ink'
-
-          }`;
-
+<!-- ... existing code ... -->
+      function ensureUniqueSlugs() {
+        const seen = new Set();
+        state.bags.forEach((bag, idx) => {
+          let base = slugify(bag.slug || bag.title || `bag-${idx + 1}`);
+          let candidate = base;
+          let n = 2;
+          while (seen.has(candidate)) {
+            candidate = `${base}-${n++}`;
+          }
+          bag.slug = candidate;
+          seen.add(candidate);
         });
-
-        els.sidePanels.forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
-
       }
 
-
-
-      function setMode(mode) {
-
-        ui.mode = mode;
-
-        ui.tracePts = [];
-
-        ui.cursorPt = null;
-
-        ui.lassoActive = false;
-
-        ui.ovalStart = null;
-
-        ui.ovalEnd = null;
-
-        ui.dragVertexIdx = -1;
-
-        ui.selectedVertexIdx = -1;
-
-        els.stageHoverPill.classList.add('hidden');
-
-        renderToolButtons();
-
-        renderStage();
-
-      }
-
-
-
-      function renderToolButtons() {
-
-        els.toolBtns.forEach((btn) => {
-
-          const on = btn.dataset.mode === ui.mode;
-
-          btn.className = `tool-btn px-2.5 py-1 rounded border cursor-pointer ${
-
-            on
-
-              ? 'border-lime bg-lime text-[#09080d] font-bold pop-shadow'
-
-              : 'border-borderStrong bg-bg text-muted hover:text-ink'
-
-          }`;
-
-        });
-
-
-
-        els.btnLiveSim.className = `px-2 py-1 rounded border cursor-pointer ${
-
-          ui.liveSim
-
-            ? 'border-magenta bg-magenta text-[#09080d] font-bold pop-shadow'
-
-            : 'border-borderStrong bg-bg text-muted hover:text-ink'
-
-        }`;
-
-
-
-        const showHelper = ui.mode !== 'select';
-
-        els.modeHelper.classList.toggle('hidden', !showHelper);
-
-        els.btnHelperFinish.classList.toggle('hidden', ui.mode !== 'trace');
-
-        els.btnHelperSmooth.classList.toggle('hidden', ui.mode !== 'edit');
-
-        els.btnHelperSimplify.classList.toggle('hidden', ui.mode !== 'edit');
-
-
-
-        if (ui.mode === 'trace') {
-
-          els.helperText.textContent = 'Click edges to place smooth points • Click start dot, double-click, or Enter to finish';
-
-          els.helperCount.textContent = `${ui.tracePts.length} pts`;
-
-        } else if (ui.mode === 'lasso') {
-
-          els.helperText.textContent = 'Press & drag smoothly around any object (mouse, touch, or Apple Pencil)';
-
-          els.helperCount.textContent = `${ui.tracePts.length} pts`;
-
-        } else if (ui.mode === 'oval') {
-
-          els.helperText.textContent = 'Click & drag over any round object • Hold Shift for perfect circle';
-
-          els.helperCount.textContent = 'SMOOTH OVAL';
-
-        } else if (ui.mode === 'edit') {
-
-          const it = getSelectedItem();
-
-          els.helperText.textContent = it
-
-            ? `Editing "${it.label}" • Drag cyan dots • Click + to insert • Shift+Click or Del to remove • Arrows nudge`
-
-            : 'Select an object first to edit its control points';
-
-          els.helperCount.textContent = it ? `${(it.pts || []).length} pts` : '0 pts';
-
-          if (it) els.btnHelperSmooth.textContent = it.smooth === false ? '⬠ Sharp' : '〜 Smooth';
-
+      /** Validates & normalizes any imported, pulled, restored, or cached studio state */
+      function normalizeState(raw) {
+        const def = createDefaultState();
+        if (!raw || typeof raw !== 'object' || !Array.isArray(raw.bags) || raw.bags.length === 0) {
+          throw new Error('State must include a non-empty "bags" array.');
         }
 
-      }
-
-
-
-      function renderBagSwitcher() {
-
-        els.bagSwitcher.innerHTML = state.bags
-
-          .map((b, idx) => {
-
-            const on = b.id === state.activeBagId;
-
-            return `<button type="button" data-bag-id="${esc(b.id)}"
-
-              class="px-2.5 py-0.5 rounded border cursor-pointer ${
-
-                on ? 'border-magenta bg-magenta text-[#09080d] font-bold' : 'border-borderStrong bg-panel text-muted hover:text-ink'
-
-              }">${String(idx + 1).padStart(2, '0')} ${esc(b.title)}</button>`;
-
-          })
-
-          .join('');
-
-      }
-
-
-
-      function applyStageZoom() {
-
-        els.zoomReadout.textContent = `${Math.round(ui.zoom * 100)}%`;
-
-        els.stageSizer.style.width = `${Math.round(ui.zoom * 100)}%`;
-
-        els.stageSizer.style.maxWidth = ui.zoom > 1 ? 'none' : '920px';
-
-      }
-
-
-
-      function renderSimLeader() {
-
-        const bag = getActiveBag();
-
-        if (!bag || !ui.liveSim || ui.mode !== 'select') {
-
-          els.simSpotRect.setAttribute('opacity', '0');
-
-          els.simMaskCutout.innerHTML = '';
-
-          els.simLeaderLayer.innerHTML = '';
-
-          return;
-
-        }
-
-        const activeId = ui.hoveredItemId || ui.selectedItemId;
-
-        const actItem = bag.items.find((i) => i.id === activeId);
-
-        if (actItem) {
-
-          els.simMaskCutout.innerHTML = `<path d="${esc(getItemPathD(actItem))}" fill="black" />`;
-
-          els.simSpotRect.setAttribute('opacity', '1');
-
-        } else {
-
-          els.simMaskCutout.innerHTML = '';
-
-          els.simSpotRect.setAttribute('opacity', '0');
-
-        }
-
-
-
-        const sel = getSelectedItem();
-
-        if (!sel) {
-
-          els.simLeaderLayer.innerHTML = '';
-
-          return;
-
-        }
-
-        const bb = getShapeBounds(sel, bag.viewBoxW, bag.viewBoxH);
-
-        const cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
-
-        const su = Math.max(bag.viewBoxW, bag.viewBoxH) / 1000;
-
-        const boxW = 195 * su, boxH = 44 * su, diag = 42 * su, hor = 44 * su;
-
-        const goL = cx > bag.viewBoxW * 0.58, goD = cy < bag.viewBoxH * 0.3;
-
-        const mx = cx + (goL ? -diag : diag), my = cy + (goD ? diag : -diag);
-
-        const rx = Math.max(6 * su, Math.min(bag.viewBoxW - boxW - 10 * su, goL ? mx - hor - boxW : mx + hor));
-
-        const ry = Math.max(6 * su, Math.min(bag.viewBoxH - boxH - 10 * su, my - boxH / 2));
-
-        const mag = ui.theme === 'void' ? '#ff73b9' : '#cf2f7f';
-
-        const lim = ui.theme === 'void' ? '#c8ff57' : '#5f8211';
-
-        const pnl = ui.theme === 'void' ? '#12101a' : '#f5f0e6';
-
-        const ink = ui.theme === 'void' ? '#ece6da' : '#14111a';
-
-        const shd = ui.theme === 'void' ? '#000' : '#14111a';
-
-        const lbl = sel.label.length > 19 ? sel.label.slice(0, 18) + '…' : sel.label;
-
-
-
-        els.simLeaderLayer.innerHTML = `
-
-          <circle cx="${cx}" cy="${cy}" r="${5 * su}" fill="${lim}" stroke="${shd}" stroke-width="${1.5 * su}" />
-
-          <polyline points="${cx},${cy} ${mx},${my} ${rx + (goL ? boxW : 0)},${ry + boxH / 2}" fill="none" stroke="${mag}" stroke-width="${2.2 * su}" />
-
-          <rect x="${rx + 4 * su}" y="${ry + 4 * su}" width="${boxW}" height="${boxH}" fill="${shd}" />
-
-          <rect x="${rx}" y="${ry}" width="${boxW}" height="${boxH}" fill="${pnl}" stroke="${mag}" stroke-width="${1.8 * su}" />
-
-          <text x="${rx + 10 * su}" y="${ry + 16 * su}" fill="${lim}" font-family="Space Mono,monospace" font-size="${9.5 * su}" font-weight="700">${esc(sel.code)} // ${sel.weight}g</text>
-
-          <text x="${rx + 10 * su}" y="${ry + 33 * su}" fill="${ink}" font-family="Syne,sans-serif" font-size="${11.5 * su}" font-weight="800">${esc(lbl)}</text>`;
-
-      }
-
-
-
-      function renderEditorOverlay() {
-
-        const bag = getActiveBag();
-
-        if (!bag) {
-
-          els.editorLayer.innerHTML = '';
-
-          return;
-
-        }
-
-        const su = Math.max(bag.viewBoxW, bag.viewBoxH) / 1000;
-
-        let html = '';
-
-
-
-        if (ui.mode === 'trace' || ui.mode === 'lasso') {
-
-          const pts = ui.tracePts;
-
-          els.helperCount.textContent = `${pts.length} pts`;
-
-          if (pts.length >= 3) {
-
-            html += `<path d="${ptsToSmoothPath(pts)}" fill="rgba(255,115,185,0.18)" stroke="#ff73b9" stroke-width="2.5" vector-effect="non-scaling-stroke" pointer-events="none" />`;
-
-          } else if (pts.length >= 2) {
-
-            html += `<polyline points="${pts.map((p) => `${p.x},${p.y}`).join(' ')}" fill="none" stroke="#ff73b9" stroke-width="2.5" vector-effect="non-scaling-stroke" pointer-events="none" />`;
-
-          }
-
-          if (ui.mode === 'trace' && pts.length > 0 && ui.cursorPt) {
-
-            const last = pts[pts.length - 1];
-
-            html += `<line x1="${last.x}" y1="${last.y}" x2="${ui.cursorPt.x}" y2="${ui.cursorPt.y}" stroke="#c8ff57" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" pointer-events="none" />`;
-
-          }
-
-          if (ui.mode === 'trace') {
-
-            pts.forEach((p, i) => {
-
-              const start = i === 0 && pts.length >= 3;
-
-              html += `<circle cx="${p.x}" cy="${p.y}" r="${(start ? 8 : 5.5) * su}" fill="${start ? '#ff73b9' : '#c8ff57'}" stroke="#09080d" stroke-width="${2 * su}" pointer-events="none" />`;
-
-            });
-
-          }
-
-        } else if (ui.mode === 'oval' && ui.ovalStart && ui.ovalEnd) {
-
-          const pts = buildOvalPoints(ui.ovalStart, ui.ovalEnd, ui.ovalShift, bag.viewBoxW, bag.viewBoxH);
-
-          html += `<path d="${ptsToSmoothPath(pts)}" fill="rgba(200,255,87,0.18)" stroke="#c8ff57" stroke-width="2.6" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" pointer-events="none" />`;
-
-        } else if (ui.mode === 'edit') {
-
-          const it = getSelectedItem();
-
-          if (it && Array.isArray(it.pts) && it.pts.length >= 3) {
-
-            const pts = it.pts;
-
-            els.helperCount.textContent = `${pts.length} pts`;
-
-            for (let i = 0; i < pts.length; i++) {
-
-              const a = pts[i], b = pts[(i + 1) % pts.length];
-
-              const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-
-              html += `<g class="mid-handle" data-mid-idx="${i}">
-
-                <circle cx="${mx}" cy="${my}" r="${5.5 * su}" fill="#12101a" stroke="#c8ff57" stroke-width="${1.5 * su}" />
-
-                <text x="${mx}" y="${my + 3 * su}" text-anchor="middle" fill="#c8ff57" font-size="${9 * su}" font-weight="700" pointer-events="none">+</text>
-
-              </g>`;
-
-            }
-
-            pts.forEach((p, i) => {
-
-              const sel = i === ui.selectedVertexIdx;
-
-              html += `<circle class="vertex-handle" data-v-idx="${i}" cx="${p.x}" cy="${p.y}" r="${(sel ? 8.5 : 6.5) * su}" fill="${sel ? '#ff73b9' : '#7ae7ff'}" stroke="#09080d" stroke-width="${2 * su}" />`;
-
-            });
-
-          }
-
-        }
-
-
-
-        els.editorLayer.innerHTML = html;
-
-      }
-
-
-
-      function renderStage() {
-
-        const bag = getActiveBag();
-
-        if (!bag) return;
-
-        const vw = bag.viewBoxW || 1000, vh = bag.viewBoxH || 625;
-
-        els.stageDims.textContent = `${vw}×${vh}`;
-
-        els.stageSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
-
-        [els.stageBgRect, els.simMaskBg, els.simSpotRect].forEach((el) => {
-
-          el.setAttribute('width', vw);
-
-          el.setAttribute('height', vh);
-
-        });
-
-
-
-        const photoSrc = getBagPhotoSrc(bag);
-
-        if (els.stageImg.dataset.src !== photoSrc) {
-
-          els.stageImg.dataset.src = photoSrc;
-
-          els.stageImg.src = photoSrc;
-
-        }
-
-        const sh = state.site.shader;
-
-        els.stageImg.style.filter = ui.liveSim ? `saturate(${sh.sat}%) contrast(${sh.con}%) hue-rotate(${sh.hue}deg)` : 'none';
-
-
-
-        els.flatlayWrap.classList.toggle('sim-active', ui.liveSim && ui.mode === 'select');
-
-        els.flatlayWrap.classList.toggle('mode-draw', ['trace', 'lasso', 'oval'].includes(ui.mode));
-
-
-
-        els.shapesLayer.innerHTML = bag.items
-
-          .map((it) => `<path data-item-id="${esc(it.id)}" class="console-shape ${it.id === ui.selectedItemId ? 'is-selected' : ''}" d="${esc(getItemPathD(it))}" />`)
-
-          .join('');
-
-
-
-        applyStageZoom();
-
-        renderSimLeader();
-
-        renderEditorOverlay();
-
-      }
-
-
-
-      function renderBagSidebar() {
-
-        const bag = getActiveBag();
-
-        if (!bag) return;
-
-        if (document.activeElement !== els.bagTitle) els.bagTitle.value = bag.title;
-
-        if (document.activeElement !== els.bagTag) els.bagTag.value = bag.tag;
-
-        if (document.activeElement !== els.bagSlug) els.bagSlug.value = bag.slug;
-
-        if (document.activeElement !== els.bagCaption) els.bagCaption.value = bag.caption;
-
-
-
-        const totalWt = bag.items.reduce((s, i) => s + (Number(i.weight) || 0), 0);
-
-        els.bagWeightPill.textContent = `${bag.items.length} items · ${totalWt.toLocaleString()}g`;
-
-
-
-        els.itemsList.innerHTML = bag.items.length
-
-          ? bag.items.map((it) => {
-
-              const sel = it.id === ui.selectedItemId;
-
-              return `<button type="button" data-list-item="${esc(it.id)}"
-
-                class="w-full px-3 py-2 text-left flex items-center justify-between gap-2 cursor-pointer ${
-
-                  sel ? 'bg-panelAlt border-l-4 border-l-magenta' : 'hover:bg-panelAlt/60 border-l-4 border-l-transparent'
-
-                }">
-
-                <span class="truncate"><b data-row-code class="text-lime mr-1.5">${esc(it.code)}</b><span data-row-lbl>${esc(it.label)}</span></span>
-
-                <span data-row-wt class="shrink-0 text-[10px] text-muted">${it.weight}g</span>
-
-              </button>`;
-
-            }).join('')
-
-          : `<div class="p-3 text-center text-muted text-[11px]">No objects yet. Use + Trace, ✎ Lasso, or ⬭ Oval!</div>`;
-
-
-
-        const sel = getSelectedItem();
-
-        els.itemEditorBox.classList.toggle('opacity-40', !sel);
-
-        els.itemEditorBox.classList.toggle('pointer-events-none', !sel);
-
-        if (sel) {
-
-          els.btnItemSmooth.textContent = sel.smooth === false ? '⬠ Sharp' : '〜 Smooth';
-
-          if (document.activeElement !== els.edLabel) els.edLabel.value = sel.label;
-
-          if (document.activeElement !== els.edCode) els.edCode.value = sel.code;
-
-          if (document.activeElement !== els.edTag) els.edTag.value = sel.tag;
-
-          if (document.activeElement !== els.edWeight) els.edWeight.value = sel.weight;
-
-          if (document.activeElement !== els.edYears) els.edYears.value = sel.yearsOwned;
-
-          if (document.activeElement !== els.edLoadouts) els.edLoadouts.value = (sel.loadouts || []).join(', ');
-
-          if (document.activeElement !== els.edNote) els.edNote.value = sel.note;
-
-        }
-
-      }
-
-
-
-      function renderRetiredTab() {
-
-        els.retiredList.innerHTML = state.retired.length
-
-          ? state.retired.map((r) => `
-
-            <div class="p-3 rounded bg-bg border border-borderStrong space-y-1">
-
-              <div class="flex items-start justify-between gap-2">
-
-                <b class="text-ink">${esc(r.name)}</b>
-
-                <div class="flex items-center gap-2 shrink-0">
-
-                  <span class="text-[10px] text-lime font-bold">-${esc(r.weightSaved)}</span>
-
-                  <button type="button" data-del-ret="${esc(r.id)}" class="text-magenta text-[10px] hover:underline cursor-pointer">✕</button>
-
-                </div>
-
-              </div>
-
-              <div class="text-[10px] text-cyan">Replaced by: ${esc(r.replacedBy)} · ${esc(r.date)}</div>
-
-              <p class="text-[11px] text-muted">${esc(r.reason)}</p>
-
-            </div>`).join('')
-
-          : `<div class="p-4 text-center text-muted">No retired gear archived yet.</div>`;
-
-      }
-
-
-
-      function renderSiteTab() {
-
-        const s = state.site;
-
-        if (document.activeElement !== els.siteTitle) els.siteTitle.value = s.title;
-
-        if (document.activeElement !== els.siteSubtitle) els.siteSubtitle.value = s.subtitle;
-
-        els.siteTheme.value = s.defaultTheme;
-
-        els.siteExportMode.value = s.exportMode;
-
-        els.shSat.value = s.shader.sat; els.shSatLbl.textContent = `${s.shader.sat}%`;
-
-        els.shCon.value = s.shader.con; els.shConLbl.textContent = `${s.shader.con}%`;
-
-        els.shHue.value = s.shader.hue; els.shHueLbl.textContent = `${s.shader.hue}°`;
-
-        if (document.activeElement !== els.rawJson) els.rawJson.value = JSON.stringify(state, null, 2);
-
-
-
-        let snaps = [];
-
-        try { snaps = JSON.parse(localStorage.getItem(SNAPS_KEY) || '[]'); } catch (_) {}
-
-        els.snapsList.innerHTML = snaps.length
-
-          ? snaps.map((sn, i) => `
-
-            <div class="px-2 py-1.5 rounded bg-panel border border-border flex items-center justify-between gap-2 text-[10px]">
-
-              <span class="truncate text-ink">${esc(sn.label)}</span>
-
-              <div class="flex items-center gap-1.5 shrink-0">
-
-                <button type="button" data-snap-load="${i}" class="text-lime hover:underline cursor-pointer">Restore</button>
-
-                <button type="button" data-snap-del="${i}" class="text-magenta hover:underline cursor-pointer">✕</button>
-
-              </div>
-
-            </div>`).join('')
-
-          : `<div class="text-[10px] text-muted">No snapshots saved yet.</div>`;
-
-      }
-
-
-
-      function renderAll() {
-
-        renderBagSwitcher();
-
-        renderToolButtons();
-
-        renderStage();
-
-        renderBagSidebar();
-
-        renderRetiredTab();
-
-        renderSiteTab();
-
-      }
-
-
-
-      /* -----------------------------------------------------------------------
-
-         10. CANVAS INTERACTIONS (Trace, Lasso, Oval, Vertex Edit, Photo Upload)
-
-         ----------------------------------------------------------------------- */
-
-      function clientToSvg(clientX, clientY) {
-
-        const bag = getActiveBag();
-
-        const vw = bag ? bag.viewBoxW : 1000, vh = bag ? bag.viewBoxH : 625;
-
-        const pt = els.stageSvg.createSVGPoint();
-
-        pt.x = clientX; pt.y = clientY;
-
-        const ctm = els.stageSvg.getScreenCTM();
-
-        if (!ctm) return { x: 0, y: 0 };
-
-        const res = pt.matrixTransform(ctm.inverse());
-
-        return {
-
-          x: Math.max(0, Math.min(vw, Math.round(res.x * 10) / 10)),
-
-          y: Math.max(0, Math.min(vh, Math.round(res.y * 10) / 10)),
-
+        const rawSite = raw.site && typeof raw.site === 'object' ? raw.site : {};
+        const rawShader = rawSite.shader && typeof rawSite.shader === 'object' ? rawSite.shader : {};
+        const clamp = (v, lo, hi, fb) => {
+          const n = Number(v);
+          return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fb;
         };
 
-      }
-
-
-
-      function commitNewShape(rawPts, defaultName = 'New Object') {
-
-        const bag = getActiveBag();
-
-        if (!bag) return;
-
-        const pts = dedupePoints(rawPts, 3);
-
-        if (pts.length < 3) return showToast('Need at least 3 points to create a silhouette.');
-
-        pushUndo();
-
-        const num = bag.items.length + 1;
-
-        const newItem = {
-
-          id: `obj-${Date.now().toString(36).slice(-4)}`,
-
-          code: `${bag.slug.slice(0, 2).toUpperCase()}-${String(num).padStart(2, '0')}`,
-
-          label: `${defaultName} ${num}`,
-
-          tag: 'EDC',
-
-          weight: 120,
-
-          yearsOwned: '1 yr',
-
-          loadouts: ['CORE'],
-
-          note: 'Add your field note here...',
-
-          smooth: true,
-
-          pts,
-
+        const site = {
+          title: String(rawSite.title || def.site.title).trim() || def.site.title,
+          subtitle: String(rawSite.subtitle ?? def.site.subtitle),
+          defaultTheme: rawSite.defaultTheme === 'riso' ? 'riso' : 'void',
+          exportMode: rawSite.exportMode === 'embedded' ? 'embedded' : 'external',
+          shader: {
+            sat: clamp(rawShader.sat, 70, 200, 135),
+            con: clamp(rawShader.con, 80, 160, 114),
+            hue: clamp(rawShader.hue, -45, 45, -12),
+          },
         };
 
-        bag.items.push(newItem);
+        const seenBagIds = new Set();
+        const bags = raw.bags.map((b, bIdx) => {
+          const src = b && typeof b === 'object' ? b : {};
+          let bagId = String(src.id || `bag-${bIdx + 1}`).trim() || `bag-${bIdx + 1}`;
+          while (seenBagIds.has(bagId)) bagId += `-${bIdx + 1}`;
+          seenBagIds.add(bagId);
 
-        ui.selectedItemId = newItem.id;
+          const vw = clamp(src.viewBoxW, 100, 12000, 1000);
+          const vh = clamp(src.viewBoxH, 100, 12000, 625);
+          const seenItemIds = new Set();
 
-        saveDraft();
+          const items = (Array.isArray(src.items) ? src.items : [])
+            .filter((it) => it && typeof it === 'object')
+            .map((it, iIdx) => {
+              let itemId = String(it.id || `item-${bIdx + 1}-${iIdx + 1}`).trim() || `item-${iIdx + 1}`;
+              while (seenItemIds.has(itemId)) itemId += `-${iIdx + 1}`;
+              seenItemIds.add(itemId);
 
-        setMode('select');
+              const pts = getItemPoints(it).map((p) => ({
+                x: clamp(p.x, 0, vw, 0),
+                y: clamp(p.y, 0, vh, 0),
+              }));
+              const normalized = {
+                id: itemId,
+                code: String(it.code || `Z-${String(iIdx + 1).padStart(2, '0')}`),
+                label: String(it.label || `Object ${iIdx + 1}`),
+                tag: String(it.tag || 'EDC'),
+                weight: Math.max(0, Math.round(Number(it.weight) || 0)),
+                yearsOwned: String(it.yearsOwned || '1 yr'),
+                loadouts: Array.isArray(it.loadouts)
+                  ? it.loadouts.map((x) => String(x).trim().toUpperCase()).filter(Boolean)
+                  : [],
+                note: String(it.note || ''),
+                smooth: it.smooth !== false,
+                pts,
+              };
+              if (pts.length < 3 && typeof it.d === 'string' && it.d.trim()) {
+                normalized.d = it.d.trim();
+              }
+              return normalized;
+            })
+            .filter((it) => it.pts.length >= 3 || Boolean(it.d));
 
-        renderAll();
-
-        els.edLabel.focus();
-
-        els.edLabel.select();
-
-        showToast(`Created smooth silhouette (${pts.length} pts)!`);
-
-      }
-
-
-
-      function handlePhotoUpload(e) {
-
-        const file = e.target.files && e.target.files[0];
-
-        if (!file) return;
-
-        const bag = getActiveBag();
-
-        if (!bag) return;
-
-        const reader = new FileReader();
-
-        reader.onload = () => {
-
-          const dataUrl = reader.result;
-
-          const im = new Image();
-
-          im.onload = () => {
-
-            const oldW = bag.viewBoxW || 1000, oldH = bag.viewBoxH || 625;
-
-            const rawW = im.naturalWidth || 1000, rawH = im.naturalHeight || 625;
-
-            const maxDim = 2000;
-
-            const scaleDown = rawW > maxDim ? maxDim / rawW : 1;
-
-            const newW = Math.max(1, Math.round(rawW * scaleDown));
-
-            const newH = Math.max(1, Math.round(rawH * scaleDown));
-
-
-
-            let cachedUrl = dataUrl;
-
-            try {
-
-              const cv = document.createElement('canvas');
-
-              cv.width = newW;
-
-              cv.height = newH;
-
-              cv.getContext('2d').drawImage(im, 0, 0, newW, newH);
-
-              const opt = cv.toDataURL('image/webp', 0.88);
-
-              cachedUrl = opt.startsWith('data:image/webp') ? opt : cv.toDataURL('image/jpeg', 0.88);
-
-            } catch (_) {}
-
-
-
-            const sx = newW / oldW, sy = newH / oldH;
-
-            if (Math.abs(sx - 1) > 0.01 || Math.abs(sy - 1) > 0.01) {
-
-              bag.items.forEach((it) => {
-
-                if (Array.isArray(it.pts)) {
-
-                  it.pts = it.pts.map((p) => ({
-
-                    x: Math.round(p.x * sx * 10) / 10,
-
-                    y: Math.round(p.y * sy * 10) / 10,
-
-                  }));
-
-                }
-
-              });
-
-            }
-
-            bag.viewBoxW = newW;
-
-            bag.viewBoxH = newH;
-
-            bag.hasCustomPhoto = true;
-
-            photoCache[bag.id] = cachedUrl;
-
-            savePhotosToStorage();
-
-            saveDraft();
-
-            renderAll();
-
-            showToast(`Loaded ${file.name} (${newW}×${newH}) — shapes scaled & cached!`);
-
+          return {
+            id: bagId,
+            slug: slugify(src.slug || src.title || `kit-${bIdx + 1}`),
+            title: String(src.title || `Kit ${bIdx + 1}`),
+            tag: String(src.tag || 'KIT'),
+            caption: String(src.caption || ''),
+            viewBoxW: vw,
+            viewBoxH: vh,
+            hasCustomPhoto: Boolean(src.hasCustomPhoto && photoCache[bagId]),
+            items,
           };
+        });
 
-          im.onerror = () => showToast('Could not decode selected image file.');
+        const retired = (Array.isArray(raw.retired) ? raw.retired : [])
+          .filter((r) => r && typeof r === 'object' && r.name)
+          .map((r, rIdx) => ({
+            id: String(r.id || `ret-${rIdx + 1}`),
+            name: String(r.name),
+            weightSaved: String(r.weightSaved || '0g'),
+            replacedBy: String(r.replacedBy || '—'),
+            date: String(r.date || ''),
+            reason: String(r.reason || ''),
+          }));
 
-          im.src = dataUrl;
-
-        };
-
-        reader.readAsDataURL(file);
-
-        e.target.value = '';
-
+        const activeBagId = bags.some((b) => b.id === raw.activeBagId) ? raw.activeBagId : bags[0].id;
+        return { site, activeBagId, bags, retired };
       }
 
+      /** Prunes orphaned bag photos from cache & localStorage (Phase 3 fix) */
+// ... existing code ...
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state = normalizeState(parsed);
+            ensureUniqueSlugs();
+            prunePhotoCache();
+          }
+        } catch (_) {}
+      }
+// ... existing code ...
+      /** Chunked Base64 to UTF-8 — fixes corrupted Unicode on GitHub Pull Sync */
+      function base64ToUtf8(b64) {
+        const clean = String(b64 || '').replace(/\s+/g, '');
+        const binary = atob(clean);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder('utf-8').decode(bytes);
+      }
 
+      /** Detects real image MIME from base64 header bytes (WebP, PNG, JPEG fallback) */
+      function detectImageMimeFromBase64(b64) {
+        const head = String(b64 || '').slice(0, 12);
+        if (head.startsWith('iVBOR')) return 'image/png';
+        if (head.startsWith('/9j/')) return 'image/jpeg';
+        return 'image/webp';
+      }
 
+      /** Converts any bag photo to resized .webp Blob + Base64 (preserves exact aspect ratio) */
+      async function bagPhotoToWebp(bag, quality = 0.84, maxWidth = 1800) {
+        const safeQ = Math.max(0.5, Math.min(0.95, Number(quality) || 0.84));
+        const safeMaxW = Math.max(600, Math.min(3200, Number(maxWidth) || 1800));
+        const src = getBagPhotoSrc(bag);
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => reject(new Error(`Failed to decode photo for ${bag.slug}`));
+          im.src = src;
+        });
+
+        const origW = img.naturalWidth || bag.viewBoxW || 1000;
+        const origH = img.naturalHeight || bag.viewBoxH || 625;
+        const scale = origW > safeMaxW ? safeMaxW / origW : 1;
+        const outW = Math.max(1, Math.round(origW * scale));
+        const outH = Math.max(1, Math.round(origH * scale));
+
+        const cv = document.createElement('canvas');
+        cv.width = outW;
+        cv.height = outH;
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, outW, outH);
+
+        const dataUrl = cv.toDataURL('image/webp', safeQ);
+        const isWebp = dataUrl.startsWith('data:image/webp');
+        const finalUrl = isWebp ? dataUrl : cv.toDataURL('image/jpeg', safeQ);
+        const base64 = finalUrl.split(',')[1];
+        const binStr = atob(base64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        const blob = new Blob([bytes], { type: isWebp ? 'image/webp' : 'image/jpeg' });
+
+        return { blob, base64, dataUrl: finalUrl, width: outW, height: outH, kb: Math.round(bytes.length / 1024) };
+      }
+
+      function triggerDownloadBlob(blob, filename) {
+// ... existing code ...
       /* -----------------------------------------------------------------------
-
-         11. SEPARATE PREVIEW MODAL & DEPLOY PACK DOWNLOAD
-
+         7. GITHUB CONTENTS API ENGINE (SHA Retry, Large Blob Pull, Live URL)
          ----------------------------------------------------------------------- */
-
-      function openPreviewModal() {
-
-        const html = buildStandaloneHTML(state, 'embedded');
-
-        els.previewIframe.srcdoc = html;
-
-        els.previewModal.classList.remove('hidden');
-
-        els.previewModal.classList.add('flex');
-
+      function ghLogLine(msg) {
+        const ts = new Date().toLocaleTimeString('en-US', { hour12: false });
+        const lines = `${els.ghLog.textContent}\n[${ts}] ${msg}`.split('\n');
+        if (lines.length > 120) {
+          els.ghLog.textContent = lines.slice(lines.length - 120).join('\n');
+        } else {
+          els.ghLog.textContent = lines.join('\n');
+        }
+        els.ghLog.scrollTop = els.ghLog.scrollHeight;
       }
 
-
-
-      function closePreviewModal() {
-
-        els.previewModal.classList.add('hidden');
-
-        els.previewModal.classList.remove('flex');
-
-        els.previewIframe.srcdoc = '';
-
+      function setGhProgress(pct, label) {
+        els.ghProgressWrap.classList.remove('hidden');
+        els.ghProgressBar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        els.ghProgressLbl.textContent = label;
       }
 
+      /** Locks GitHub action buttons so Publish, Pull, and Test never race each other */
+      function setGhBusy(busy, publishLabel) {
+        ui.ghPublishing = busy;
+        [els.btnGhPublish, els.btnTopGhPush, els.btnGhPull, els.btnGhTest].forEach((btn) => {
+          btn.disabled = busy;
+          btn.classList.toggle('opacity-50', busy);
+          btn.classList.toggle('pointer-events-none', busy);
+        });
+        if (publishLabel) els.btnGhPublish.textContent = publishLabel;
+      }
 
+      /** Sanitizes target HTML path inside the GitHub repository */
+      function normalizeRepoPath(rawPath) {
+        const cleaned = String(rawPath || '')
+          .trim()
+          .replace(/\\/g, '/')
+          .replace(/^\.\/+/, '')
+          .replace(/^\/+/, '')
+          .replace(/\/{2,}/g, '/');
+        const safeParts = cleaned.split('/').filter((seg) => seg && seg !== '.' && seg !== '..');
+        if (safeParts.length === 0) return 'bag.html';
+        const last = safeParts[safeParts.length - 1];
+        if (!last.includes('.')) safeParts.push('bag.html');
+        return safeParts.join('/');
+      }
 
-      async function downloadDeployPack() {
+      /** Actionable GitHub HTTP status error descriptions */
+      function formatGhHttpError(action, status, apiMsg) {
+        if (status === 401) return `${action} failed (401): Invalid or expired GitHub token.`;
+        if (status === 403) return `${action} failed (403): Check PAT permission "Contents: Read & Write" or API rate limit.`;
+        if (status === 404) return `${action} failed (404): Repo, branch, or path not found (${apiMsg || 'Not Found'}).`;
+        return `${action} failed (${status}): ${apiMsg || 'Request error'}`;
+      }
+
+      function getGhConfig() {
+        const owner = els.ghOwner.value.trim().replace(/^@/, '');
+        const repo = els.ghRepo.value.trim().replace(/\.git$/i, '');
+        const branch = els.ghBranch.value.trim() || 'main';
+        const path = normalizeRepoPath(els.ghPath.value);
+        const token = els.ghToken.value.trim();
+        const quality = Number(els.webpQuality.value) / 100 || 0.84;
+        const maxWidth = Number(els.webpMaxW.value) || 1800;
+        return { owner, repo, branch, path, token, quality, maxWidth };
+      }
+
+      function saveGhConfig() {
+// ... existing code ...
+      function computeGithubPagesUrl(owner, repo, htmlPath) {
+        const isUserSite = repo.toLowerCase() === `${owner.toLowerCase()}.github.io`;
+        const cleanPath = htmlPath === 'index.html'
+          ? ''
+          : htmlPath.endsWith('/index.html')
+            ? htmlPath.slice(0, -'index.html'.length)
+            : htmlPath;
+        const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
+        if (isUserSite) {
+          return `https://${encodeURIComponent(owner)}.github.io/${encodedPath}`;
+        }
+        return `https://${encodeURIComponent(owner)}.github.io/${encodeURIComponent(repo)}/${encodedPath}`;
+      }
+
+      function ghHeaders(token) {
+        return {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+        };
+      }
+
+      /** Cache-busted SHA lookup so consecutive pushes never hit stale SHAs */
+      async function ghGetFileMeta(cfg, filePath) {
+        const encoded = filePath.split('/').map(encodeURIComponent).join('/');
+        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encoded}?ref=${encodeURIComponent(cfg.branch)}&_t=${Date.now()}`;
+        const res = await fetch(url, { headers: ghHeaders(cfg.token), cache: 'no-store' });
+        if (res.status === 404) return null;
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(formatGhHttpError(`GET ${filePath}`, res.status, err.message || res.statusText));
+        }
+        return res.json();
+      }
+
+      /** PUT file with automatic SHA conflict (409/422) retry (Phase 3 fix) */
+      async function ghPutFileWithRetry(cfg, filePath, base64Content, commitMsg, maxRetries = 2) {
+        const encoded = filePath.split('/').map(encodeURIComponent).join('/');
+        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encoded}`;
+
+        for (let attempt = 1; attempt <= maxRetries + 1; attempt++) {
+          const meta = await ghGetFileMeta(cfg, filePath);
+          const body = {
+            message: commitMsg,
+            content: base64Content,
+            branch: cfg.branch,
+          };
+          if (meta && meta.sha) body.sha = meta.sha;
+
+          const res = await fetch(url, {
+            method: 'PUT',
+            headers: { ...ghHeaders(cfg.token), 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+
+          if (res.ok) return res.json();
+
+          // Retry on 409 / 422 SHA mismatch
+          if ((res.status === 409 || res.status === 422) && attempt <= maxRetries) {
+            ghLogLine(`↻ SHA conflict on ${filePath} (attempt ${attempt}), refetching SHA...`);
+            await new Promise((r) => setTimeout(r, 450));
+            continue;
+          }
+
+          const err = await res.json().catch(() => ({}));
+          throw new Error(formatGhHttpError(`PUT ${filePath}`, res.status, err.message || res.statusText));
+        }
+      }
+
+      /** Large-file (>1MB) binary fallback via Git Blobs API (Phase 3 fix) */
+      async function ghFetchFileContentBase64(cfg, filePath) {
+        const meta = await ghGetFileMeta(cfg, filePath);
+        if (!meta) return null;
+        if (meta.content && meta.encoding === 'base64') {
+          return meta.content.replace(/\s+/g, '');
+        }
+        if (meta.sha) {
+          const blobUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/blobs/${encodeURIComponent(meta.sha)}`;
+          const res = await fetch(blobUrl, { headers: ghHeaders(cfg.token), cache: 'no-store' });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(formatGhHttpError(`Blob ${filePath}`, res.status, err.message || res.statusText));
+          }
+          const data = await res.json();
+          return (data.content || '').replace(/\s+/g, '');
+        }
+        return null;
+      }
+
+      async function testGithubConnection() {
+        if (ui.ghPublishing) return;
+        const cfg = getGhConfig();
+        if (!cfg.owner || !cfg.repo || !cfg.token) {
+          showToast('Enter GitHub Owner, Repo, and PAT first.');
+          return;
+        }
+        els.ghPath.value = cfg.path;
+        saveGhConfig();
+        setGhBusy(true);
+        els.ghConnStatus.textContent = 'CHECKING...';
+        els.ghConnStatus.className = 'text-[10px] text-cyan';
+        try {
+          const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, {
+            headers: ghHeaders(cfg.token),
+            cache: 'no-store',
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(formatGhHttpError('Repo check', res.status, err.message || res.statusText));
+          }
+          const info = await res.json();
+          const canPush = info.permissions ? info.permissions.push : true;
+          els.ghConnStatus.textContent = canPush ? 'CONNECTED ✓' : 'READ-ONLY';
+          els.ghConnStatus.className = canPush ? 'text-[10px] text-lime font-bold' : 'text-[10px] text-magenta font-bold';
+          ghLogLine(`✓ Verified repo ${info.full_name} (default branch: ${info.default_branch})`);
+          showToast(`Connected to ${info.full_name}!`);
+        } catch (err) {
+          els.ghConnStatus.textContent = 'ERROR';
+          els.ghConnStatus.className = 'text-[10px] text-magenta font-bold';
+          ghLogLine(`✕ Connection failed: ${err.message}`);
+          showToast(`GitHub error: ${err.message}`);
+        } finally {
+          setGhBusy(false);
+        }
+      }
+
+      async function publishDirectlyToGithub() {
+        if (ui.ghPublishing) {
+          showToast('GitHub operation already in progress...');
+          return;
+        }
+        const cfg = getGhConfig();
+        if (!cfg.owner || !cfg.repo || !cfg.token) {
+          switchTab('github');
+          showToast('Configure Owner, Repo & PAT in GITHUB PUSH tab.');
+          return;
+        }
+        els.ghPath.value = cfg.path;
+        saveGhConfig();
+        ensureUniqueSlugs();
+
+        setGhBusy(true, '⏳ PUBLISHING...');
+        els.ghLiveLink.classList.add('hidden');
 
         try {
+          const dirPrefix = cfg.path.includes('/') ? cfg.path.slice(0, cfg.path.lastIndexOf('/') + 1) : '';
+          const totalSteps = state.bags.length + 2; // .webp per bag + bags-data.json + bag.html
+          let step = 0;
 
+          ghLogLine(`--- Starting publish to ${cfg.owner}/${cfg.repo}@${cfg.branch} ---`);
+
+          // 1. Auto-convert & push each bag's <slug>.webp
+          for (const bag of state.bags) {
+            step++;
+            const imgPath = `${dirPrefix}${bag.slug}.webp`;
+            setGhProgress((step / totalSteps) * 90, `Compressing & pushing ${imgPath}...`);
+            const webp = await bagPhotoToWebp(bag, cfg.quality, cfg.maxWidth);
+            await ghPutFileWithRetry(
+              cfg,
+              imgPath,
+              webp.base64,
+              `chore(bags): update ${imgPath} (${webp.width}x${webp.height}, ${webp.kb}KB)`
+            );
+            ghLogLine(`✓ Pushed ${imgPath} (${webp.width}×${webp.height} · ${webp.kb} KB)`);
+          }
+
+          // 2. Push bags-data.json for cross-device sync
+          step++;
+          const jsonPath = `${dirPrefix}bags-data.json`;
+          setGhProgress((step / totalSteps) * 92, `Pushing ${jsonPath}...`);
+          const jsonText = JSON.stringify(state, null, 2);
+          await ghPutFileWithRetry(
+            cfg,
+            jsonPath,
+            utf8ToBase64(jsonText),
+            `chore(bags): sync bags-data.json (${state.bags.length} kits)`
+          );
+          ghLogLine(`✓ Pushed ${jsonPath} (${state.bags.length} bags synced)`);
+
+          // 3. Build & push clean visitor-only HTML
+          step++;
+          setGhProgress(96, `Building & pushing ${cfg.path}...`);
+          const visitorHtml = buildStandaloneHTML(state, 'external');
+          await ghPutFileWithRetry(
+            cfg,
+            cfg.path,
+            utf8ToBase64(visitorHtml),
+            `feat(bags): publish ${cfg.path} via z3itq3ist Studio`
+          );
+          ghLogLine(`✓ Pushed ${cfg.path} (${Math.round(visitorHtml.length / 1024)} KB)`);
+
+          setGhProgress(100, 'Published cleanly! GitHub Pages updates in ~30–60s.');
+          const liveUrl = computeGithubPagesUrl(cfg.owner, cfg.repo, cfg.path);
+          els.ghLiveLink.href = liveUrl;
+          els.ghLiveLink.classList.remove('hidden');
+          ghLogLine(`✦ LIVE URL: ${liveUrl}`);
+          showToast('Published bag.html + .webp + JSON to GitHub!');
+        } catch (err) {
+          ghLogLine(`✕ PUBLISH FAILED: ${err.message}`);
+          setGhProgress(0, `Error: ${err.message}`);
+          showToast(`Publish failed: ${err.message}`);
+        } finally {
+          setGhBusy(false, '↑ PUBLISH DIRECTLY TO GITHUB');
+        }
+      }
+
+      async function pullSyncJsonFromGithub() {
+        if (ui.ghPublishing) {
+          showToast('GitHub operation already in progress...');
+          return;
+        }
+        const cfg = getGhConfig();
+        if (!cfg.owner || !cfg.repo || !cfg.token) {
+          showToast('Enter GitHub Owner, Repo, and PAT first.');
+          return;
+        }
+        els.ghPath.value = cfg.path;
+        saveGhConfig();
+        setGhBusy(true);
+        const dirPrefix = cfg.path.includes('/') ? cfg.path.slice(0, cfg.path.lastIndexOf('/') + 1) : '';
+        const jsonPath = `${dirPrefix}bags-data.json`;
+
+        try {
+          setGhProgress(20, `Fetching ${jsonPath}...`);
+          ghLogLine(`↓ Pulling ${jsonPath} from ${cfg.owner}/${cfg.repo}@${cfg.branch}...`);
+          const b64Json = await ghFetchFileContentBase64(cfg, jsonPath);
+          if (!b64Json) throw new Error(`${jsonPath} not found in repo.`);
+
+          const parsed = JSON.parse(base64ToUtf8(b64Json));
+          const nextState = normalizeState(parsed);
+
+          // Also pull each bag's .webp photo (using Blob API fallback for >1MB images)
+          const nextPhotos = {};
+          for (let i = 0; i < nextState.bags.length; i++) {
+            const bag = nextState.bags[i];
+            const imgPath = `${dirPrefix}${bag.slug}.webp`;
+            setGhProgress(35 + ((i + 1) / nextState.bags.length) * 60, `Syncing ${imgPath}...`);
+            try {
+              const imgB64 = await ghFetchFileContentBase64(cfg, imgPath);
+              if (imgB64) {
+                const mime = detectImageMimeFromBase64(imgB64);
+                nextPhotos[bag.id] = `data:${mime};base64,${imgB64}`;
+                bag.hasCustomPhoto = true;
+                ghLogLine(`✓ Synced photo ${imgPath}`);
+              } else {
+                bag.hasCustomPhoto = false;
+              }
+            } catch (imgErr) {
+              bag.hasCustomPhoto = false;
+              ghLogLine(`• Skipped ${imgPath}: ${imgErr.message}`);
+            }
+          }
+
+          photoCache = nextPhotos;
+          state = nextState;
+          ensureUniqueSlugs();
+          prunePhotoCache();
+          savePhotosToStorage();
+          saveDraft();
+          ui.undoStack = [];
+          const activeBag = getActiveBag();
+          ui.selectedItemId = activeBag && activeBag.items[0] ? activeBag.items[0].id : null;
+          setMode('select');
+          renderAll();
+          setGhProgress(100, `Pulled ${state.bags.length} bags cleanly!`);
+          ghLogLine(`✓ Cross-device pull sync complete (${state.bags.length} bags).`);
+          showToast(`Pulled ${state.bags.length} bags from GitHub!`);
+        } catch (err) {
+          ghLogLine(`✕ PULL FAILED: ${err.message}`);
+          setGhProgress(0, `Error: ${err.message}`);
+          showToast(`Pull failed: ${err.message}`);
+        } finally {
+          setGhBusy(false);
+        }
+      }
+// ... existing code ...
+      /* -----------------------------------------------------------------------
+         11. DEPLOY PACK DOWNLOAD & ISOLATED LIVE PREVIEW MODAL
+         ----------------------------------------------------------------------- */
+      async function downloadDeployPack() {
+        try {
           const mode = state.site.exportMode || 'external';
-
           const html = buildStandaloneHTML(state, mode);
-
-          triggerDownload(new Blob([html], { type: 'text/html;charset=utf-8' }), 'bag.html');
+          triggerDownloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), 'bag.html');
 
           if (mode === 'external') {
-
-            const q = Number(els.webpQ.value) / 100 || 0.84;
-
-            const mw = Number(els.webpW.value) || 1800;
-
-            for (const b of state.bags) {
-
-              await new Promise((r) => setTimeout(r, 200));
-
-              const webp = await bagPhotoToWebp(b, q, mw);
-
-              triggerDownload(webp.blob, `${b.slug}.webp`);
-
+            const q = Number(els.webpQuality.value) / 100 || 0.84;
+            const mw = Number(els.webpMaxW.value) || 1800;
+            for (const bag of state.bags) {
+              await new Promise((r) => setTimeout(r, 220));
+              const webp = await bagPhotoToWebp(bag, q, mw);
+              triggerDownloadBlob(webp.blob, `${bag.slug}.webp`);
             }
-
-            showToast(`Downloaded bag.html + ${state.bags.length} auto-.webp files!`);
-
+            showToast(`Downloaded bag.html + ${state.bags.length} auto-.webp photos!`);
           } else {
-
             showToast('Downloaded single-file offline bag.html!');
-
           }
-
         } catch (err) {
-
           showToast(`Export error: ${err.message}`);
-
         }
-
       }
-
-
-
-      /* -----------------------------------------------------------------------
-
-         12. EVENT BINDINGS & FIXED KEYBOARD SHORTCUTS
-
-         ----------------------------------------------------------------------- */
-
-      function bindEvents() {
-
-        // Top actions
-
-        els.btnTheme.addEventListener('click', () => setTheme(ui.theme === 'void' ? 'riso' : 'void'));
-
-        els.btnOpenPreview.addEventListener('click', openPreviewModal);
-
-        els.btnTopGhPush.addEventListener('click', publishToGithub);
-
-        els.btnTopPack.addEventListener('click', downloadDeployPack);
-
-        els.btnDlPack.addEventListener('click', downloadDeployPack);
-
-
-
-        els.btnDlWebp.addEventListener('click', async () => {
-
+// ... existing code ...
+        els.btnDownloadWebpOne.addEventListener('click', async () => {
           try {
-
-            const b = getActiveBag();
-
-            const w = await bagPhotoToWebp(b, Number(els.webpQ.value) / 100, Number(els.webpW.value));
-
-            triggerDownload(w.blob, `${b.slug}.webp`);
-
-            showToast(`Saved ${b.slug}.webp (${w.width}×${w.height} · ${w.kb} KB)`);
-
-          } catch (err) { showToast(err.message); }
-
-        });
-
-
-
-        // Sidebar tabs
-
-        els.sideTabs.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-
-
-
-        // Multi-bag switcher & actions
-
-        els.bagSwitcher.addEventListener('click', (e) => {
-
-          const btn = e.target.closest('button[data-bag-id]');
-
-          if (!btn || btn.dataset.bagId === state.activeBagId) return;
-
-          state.activeBagId = btn.dataset.bagId;
-
-          ui.undoStack = [];
-
-          const ab = getActiveBag();
-
-          ui.selectedItemId = ab && ab.items[0] ? ab.items[0].id : null;
-
-          setMode('select');
-
-          saveDraft();
-
-          renderAll();
-
-        });
-
-
-
-        els.btnNewBag.addEventListener('click', () => {
-
-          const n = state.bags.length + 1;
-
-          const id = `bag-${Date.now().toString(36)}`;
-
-          state.bags.push({
-
-            id, slug: `kit-${n}`, title: `New Kit ${n}`, tag: 'CUSTOM',
-
-            caption: 'Upload a flat-lay photo and trace your objects.',
-
-            viewBoxW: 1000, viewBoxH: 625, hasCustomPhoto: false, items: [],
-
-          });
-
-          ensureUniqueSlugs();
-
-          state.activeBagId = id;
-
-          ui.selectedItemId = null;
-
-          ui.undoStack = [];
-
-          setMode('select');
-
-          saveDraft();
-
-          renderAll();
-
-          showToast('Created new bag entry!');
-
-        });
-
-
-
-        const moveBag = (dir) => {
-
-          const i = state.bags.findIndex((b) => b.id === state.activeBagId);
-
-          const j = i + dir;
-
-          if (i < 0 || j < 0 || j >= state.bags.length) return;
-
-          [state.bags[i], state.bags[j]] = [state.bags[j], state.bags[i]];
-
-          saveDraft();
-
-          renderBagSwitcher();
-
-        };
-
-        els.btnBagUp.addEventListener('click', () => moveBag(-1));
-
-        els.btnBagDown.addEventListener('click', () => moveBag(1));
-
-
-
-        els.btnBagDup.addEventListener('click', () => {
-
-          const cur = getActiveBag();
-
-          if (!cur) return;
-
-          const copy = JSON.parse(JSON.stringify(cur));
-
-          copy.id = `bag-${Date.now().toString(36)}`;
-
-          copy.title = `${cur.title} Copy`;
-
-          copy.slug = `${cur.slug}-copy`;
-
-          if (photoCache[cur.id]) photoCache[copy.id] = photoCache[cur.id];
-
-          state.bags.push(copy);
-
-          ensureUniqueSlugs();
-
-          state.activeBagId = copy.id;
-
-          ui.undoStack = [];
-
-          ui.selectedItemId = copy.items[0] ? copy.items[0].id : null;
-
-          savePhotosToStorage();
-
-          saveDraft();
-
-          renderAll();
-
-          showToast(`Duplicated "${cur.title}"`);
-
-        });
-
-
-
-        els.btnBagDel.addEventListener('click', () => {
-
-          if (state.bags.length <= 1) return showToast('Keep at least one bag in the archive.');
-
-          const cur = getActiveBag();
-
-          state.bags = state.bags.filter((b) => b.id !== cur.id);
-
-          delete photoCache[cur.id];
-
-          state.activeBagId = state.bags[0].id;
-
-          ui.undoStack = [];
-
-          ui.selectedItemId = state.bags[0].items[0] ? state.bags[0].items[0].id : null;
-
-          savePhotosToStorage();
-
-          saveDraft();
-
-          renderAll();
-
-          showToast(`Deleted "${cur.title}"`);
-
-        });
-
-
-
-        // Bag metadata inputs
-
-        els.bagTitle.addEventListener('input', () => {
-
-          const b = getActiveBag(); if (!b) return;
-
-          b.title = els.bagTitle.value; saveDraft(); renderBagSwitcher();
-
-        });
-
-        els.bagTag.addEventListener('input', () => { const b = getActiveBag(); if (b) { b.tag = els.bagTag.value; saveDraft(); } });
-
-        els.bagCaption.addEventListener('input', () => { const b = getActiveBag(); if (b) { b.caption = els.bagCaption.value; saveDraft(); } });
-
-        els.bagSlug.addEventListener('change', () => {
-
-          const b = getActiveBag(); if (!b) return;
-
-          b.slug = slugify(els.bagSlug.value || b.title);
-
-          ensureUniqueSlugs();
-
-          els.bagSlug.value = b.slug;
-
-          saveDraft();
-
-        });
-
-
-
-        // Tool buttons, Zoom & Live Sim
-
-        els.toolBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
-
-        els.btnLiveSim.addEventListener('click', () => {
-
-          ui.liveSim = !ui.liveSim;
-
-          if (ui.liveSim && ui.mode !== 'select') setMode('select');
-
-          else { renderToolButtons(); renderStage(); }
-
-        });
-
-        els.btnZoomIn.addEventListener('click', () => { ui.zoom = Math.min(2.6, Math.round((ui.zoom + 0.25) * 100) / 100); applyStageZoom(); });
-
-        els.btnZoomOut.addEventListener('click', () => { ui.zoom = Math.max(0.75, Math.round((ui.zoom - 0.25) * 100) / 100); applyStageZoom(); });
-
-        els.btnZoomReset.addEventListener('click', () => { ui.zoom = 1; applyStageZoom(); });
-
-        els.bagPhotoInput.addEventListener('change', handlePhotoUpload);
-
-
-
-        // Helper bar buttons
-
-        els.btnHelperUndo.addEventListener('click', performUndo);
-
-        els.btnHelperFinish.addEventListener('click', () => commitNewShape(ui.tracePts, 'Traced Object'));
-
-        els.btnHelperDone.addEventListener('click', () => setMode('select'));
-
-
-
-        const toggleSelectedSmooth = () => {
-
-          const it = getSelectedItem(); if (!it) return;
-
-          pushUndo();
-
-          it.smooth = it.smooth === false;
-
-          saveDraft();
-
-          renderToolButtons();
-
-          renderStage();
-
-          renderBagSidebar();
-
-          showToast(it.smooth ? 'Switched to 〜 Smooth Bézier curves' : 'Switched to ⬠ Sharp corners');
-
-        };
-
-        els.btnHelperSmooth.addEventListener('click', toggleSelectedSmooth);
-
-        els.btnItemSmooth.addEventListener('click', toggleSelectedSmooth);
-
-
-
-        els.btnHelperSimplify.addEventListener('click', () => {
-
-          const it = getSelectedItem();
-
-          if (!it || !Array.isArray(it.pts) || it.pts.length <= 4) return showToast('Shape already has minimal points.');
-
-          pushUndo();
-
-          const bag = getActiveBag();
-
-          const eps = Math.max(bag.viewBoxW, bag.viewBoxH) * 0.01;
-
-          const next = simplifyPoints(it.pts, eps);
-
-          if (next.length >= 3) {
-
-            it.pts = next;
-
-            saveDraft();
-
-            renderStage();
-
-            renderToolButtons();
-
-            showToast(`Simplified to ${it.pts.length} smooth control points.`);
-
-          }
-
-        });
-
-
-
-        // SVG Stage Pointer Interactions (Select, Trace, Lasso, Oval, Vertex Drag)
-
-        els.stageSvg.addEventListener('pointerdown', (e) => {
-
-          const bag = getActiveBag();
-
-          if (!bag) return;
-
-          const pt = clientToSvg(e.clientX, e.clientY);
-
-
-
-          if (ui.mode === 'select') {
-
-            const shape = e.target.closest('.console-shape');
-
-            ui.selectedItemId = shape ? shape.dataset.itemId : null;
-
-            renderStage();
-
-            renderBagSidebar();
-
-            return;
-
-          }
-
-
-
-          if (ui.mode === 'trace') {
-
-            if (ui.tracePts.length >= 3) {
-
-              const first = ui.tracePts[0];
-
-              if (Math.hypot(pt.x - first.x, pt.y - first.y) <= Math.max(bag.viewBoxW, bag.viewBoxH) * 0.02) {
-
-                commitNewShape(ui.tracePts, 'Traced Object');
-
-                return;
-
-              }
-
-            }
-
-            ui.tracePts.push(pt);
-
-            renderEditorOverlay();
-
-            return;
-
-          }
-
-
-
-          if (ui.mode === 'lasso') {
-
-            ui.lassoActive = true;
-
-            ui.tracePts = [pt];
-
-            try { els.stageSvg.setPointerCapture(e.pointerId); } catch (_) {}
-
-            renderEditorOverlay();
-
-            return;
-
-          }
-
-
-
-          if (ui.mode === 'oval') {
-
-            ui.ovalStart = pt;
-
-            ui.ovalEnd = pt;
-
-            ui.ovalShift = e.shiftKey;
-
-            try { els.stageSvg.setPointerCapture(e.pointerId); } catch (_) {}
-
-            renderEditorOverlay();
-
-            return;
-
-          }
-
-
-
-          if (ui.mode === 'edit') {
-
-            const vEl = e.target.closest('.vertex-handle');
-
-            const mEl = e.target.closest('.mid-handle');
-
-            const it = getSelectedItem();
-
-
-
-            if (vEl && it) {
-
-              const idx = Number(vEl.dataset.vIdx);
-
-              if (e.shiftKey) {
-
-                if (it.pts.length <= 3) return showToast('Shape needs at least 3 points.');
-
-                pushUndo();
-
-                it.pts.splice(idx, 1);
-
-                ui.selectedVertexIdx = -1;
-
-                saveDraft();
-
-                renderStage();
-
-                renderToolButtons();
-
-                return;
-
-              }
-
-              pushUndo();
-
-              ui.dragVertexIdx = idx;
-
-              ui.selectedVertexIdx = idx;
-
-              try { els.stageSvg.setPointerCapture(e.pointerId); } catch (_) {}
-
-              renderEditorOverlay();
-
-              return;
-
-            }
-
-
-
-            if (mEl && it) {
-
-              const idx = Number(mEl.dataset.midIdx);
-
-              const a = it.pts[idx], b = it.pts[(idx + 1) % it.pts.length];
-
-              pushUndo();
-
-              it.pts.splice(idx + 1, 0, {
-
-                x: Math.round(((a.x + b.x) / 2) * 10) / 10,
-
-                y: Math.round(((a.y + b.y) / 2) * 10) / 10,
-
-              });
-
-              ui.selectedVertexIdx = idx + 1;
-
-              saveDraft();
-
-              renderStage();
-
-              renderToolButtons();
-
-              return;
-
-            }
-
-
-
-            const shape = e.target.closest('.console-shape');
-
-            if (shape) {
-
-              ui.selectedItemId = shape.dataset.itemId;
-
-              ui.selectedVertexIdx = -1;
-
-              renderStage();
-
-              renderBagSidebar();
-
-              renderToolButtons();
-
-            }
-
-          }
-
-        });
-
-
-
-        els.stageSvg.addEventListener('pointermove', (e) => {
-
-          const bag = getActiveBag();
-
-          if (!bag) return;
-
-          const pt = clientToSvg(e.clientX, e.clientY);
-
-
-
-          if (ui.mode === 'select' && ui.liveSim) {
-
-            const shape = e.target.closest('.console-shape');
-
-            if (shape) {
-
-              const id = shape.dataset.itemId;
-
-              if (ui.hoveredItemId !== id) {
-
-                ui.hoveredItemId = id;
-
-                renderSimLeader();
-
-              }
-
-              const it = bag.items.find((x) => x.id === id);
-
-              if (it) {
-
-                const r = els.flatlayWrap.getBoundingClientRect();
-
-                els.pillName.textContent = it.label;
-
-                els.pillWt.textContent = `${it.weight}g`;
-
-                els.stageHoverPill.classList.remove('hidden');
-
-                const pw = els.stageHoverPill.offsetWidth || 150, ph = els.stageHoverPill.offsetHeight || 28;
-
-                els.stageHoverPill.style.left = `${Math.max(8, Math.min(r.width - pw - 8, e.clientX - r.left + 14))}px`;
-
-                els.stageHoverPill.style.top = `${Math.max(8, Math.min(r.height - ph - 8, e.clientY - r.top - ph - 10))}px`;
-
-              }
-
-            } else if (ui.hoveredItemId) {
-
-              ui.hoveredItemId = null;
-
-              els.stageHoverPill.classList.add('hidden');
-
-              renderSimLeader();
-
-            }
-
-            return;
-
-          }
-
-
-
-          if (ui.mode === 'trace') {
-
-            ui.cursorPt = pt;
-
-            renderEditorOverlay();
-
-          } else if (ui.mode === 'lasso' && ui.lassoActive) {
-
-            const prev = ui.tracePts[ui.tracePts.length - 1];
-
-            const minStep = Math.max(bag.viewBoxW, bag.viewBoxH) * 0.008;
-
-            if (!prev || Math.hypot(pt.x - prev.x, pt.y - prev.y) >= minStep) {
-
-              ui.tracePts.push(pt);
-
-              renderEditorOverlay();
-
-            }
-
-          } else if (ui.mode === 'oval' && ui.ovalStart) {
-
-            ui.ovalEnd = pt;
-
-            ui.ovalShift = e.shiftKey;
-
-            renderEditorOverlay();
-
-          } else if (ui.mode === 'edit' && ui.dragVertexIdx >= 0) {
-
-            const it = getSelectedItem();
-
-            if (it && it.pts[ui.dragVertexIdx]) {
-
-              it.pts[ui.dragVertexIdx] = pt;
-
-              const shapeEl = els.shapesLayer.querySelector(`[data-item-id="${CSS.escape(it.id)}"]`);
-
-              if (shapeEl) shapeEl.setAttribute('d', getItemPathD(it));
-
-              renderEditorOverlay();
-
-            }
-
-          }
-
-        });
-
-
-
-        const endPointerOp = (e) => {
-
-          const bag = getActiveBag();
-
-          try { if (e && e.pointerId != null) els.stageSvg.releasePointerCapture(e.pointerId); } catch (_) {}
-
-
-
-          if (ui.mode === 'lasso' && ui.lassoActive) {
-
-            ui.lassoActive = false;
-
-            if (ui.tracePts.length >= 4 && bag) {
-
-              const eps = Math.max(bag.viewBoxW, bag.viewBoxH) * 0.011;
-
-              commitNewShape(simplifyPoints(ui.tracePts, eps), 'Lassoed Object');
-
-            } else {
-
-              ui.tracePts = [];
-
-              renderEditorOverlay();
-
-            }
-
-          } else if (ui.mode === 'oval' && ui.ovalStart && ui.ovalEnd && bag) {
-
-            const dist = Math.hypot(ui.ovalEnd.x - ui.ovalStart.x, ui.ovalEnd.y - ui.ovalStart.y);
-
-            const pts = buildOvalPoints(ui.ovalStart, ui.ovalEnd, ui.ovalShift, bag.viewBoxW, bag.viewBoxH);
-
-            ui.ovalStart = null; ui.ovalEnd = null;
-
-            if (dist >= 12) commitNewShape(pts, 'Round Object');
-
-            else renderEditorOverlay();
-
-          } else if (ui.mode === 'edit' && ui.dragVertexIdx >= 0) {
-
-            ui.dragVertexIdx = -1;
-
-            saveDraft();
-
-            renderStage();
-
-          }
-
-        };
-
-
-
-        els.stageSvg.addEventListener('pointerup', endPointerOp);
-
-        els.stageSvg.addEventListener('pointercancel', endPointerOp);
-
-        els.stageSvg.addEventListener('pointerleave', () => {
-
-          if (ui.hoveredItemId) {
-
-            ui.hoveredItemId = null;
-
-            els.stageHoverPill.classList.add('hidden');
-
-            renderSimLeader();
-
-          }
-
-        });
-
-        els.stageSvg.addEventListener('dblclick', (e) => {
-
-          if (ui.mode === 'trace' && ui.tracePts.length >= 3) {
-
-            e.preventDefault();
-
-            if (ui.tracePts.length > 3) ui.tracePts.pop();
-
-            commitNewShape(ui.tracePts, 'Traced Object');
-
-          }
-
-        });
-
-
-
-        // Sidebar items list & flicker-free selected item editor
-
-        els.itemsList.addEventListener('click', (e) => {
-
-          const btn = e.target.closest('button[data-list-item]');
-
-          if (!btn) return;
-
-          ui.selectedItemId = btn.dataset.listItem;
-
-          ui.selectedVertexIdx = -1;
-
-          renderStage();
-
-          renderBagSidebar();
-
-          renderToolButtons();
-
-        });
-
-
-
-        const patchItemField = (updater, syncWeight = false) => {
-
-          const it = getSelectedItem();
-
-          const bag = getActiveBag();
-
-          if (!it || !bag) return;
-
-          updater(it);
-
-          saveDraft();
-
-          const row = els.itemsList.querySelector(`[data-list-item="${CSS.escape(it.id)}"]`);
-
-          if (row) {
-
-            const c = row.querySelector('[data-row-code]');
-
-            const l = row.querySelector('[data-row-lbl]');
-
-            const w = row.querySelector('[data-row-wt]');
-
-            if (c) c.textContent = it.code;
-
-            if (l) l.textContent = it.label;
-
-            if (w) w.textContent = `${it.weight}g`;
-
-          }
-
-          if (syncWeight) {
-
-            const tot = bag.items.reduce((s, x) => s + (Number(x.weight) || 0), 0);
-
-            els.bagWeightPill.textContent = `${bag.items.length} items · ${tot.toLocaleString()}g`;
-
-          }
-
-          if (ui.liveSim) renderSimLeader();
-
-        };
-
-
-
-        els.edLabel.addEventListener('input', () => patchItemField((it) => { it.label = els.edLabel.value; }));
-
-        els.edCode.addEventListener('input', () => patchItemField((it) => { it.code = els.edCode.value; }));
-
-        els.edTag.addEventListener('input', () => patchItemField((it) => { it.tag = els.edTag.value; }));
-
-        els.edWeight.addEventListener('input', () => patchItemField((it) => { it.weight = Math.max(0, Math.round(Number(els.edWeight.value) || 0)); }, true));
-
-        els.edYears.addEventListener('input', () => patchItemField((it) => { it.yearsOwned = els.edYears.value; }));
-
-        els.edLoadouts.addEventListener('input', () => patchItemField((it) => {
-
-          it.loadouts = els.edLoadouts.value.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
-
-        }));
-
-        els.edNote.addEventListener('input', () => patchItemField((it) => { it.note = els.edNote.value; }));
-
-
-
-        els.btnItemDelete.addEventListener('click', () => {
-
-          const bag = getActiveBag();
-
-          const it = getSelectedItem();
-
-          if (!bag || !it) return;
-
-          pushUndo();
-
-          bag.items = bag.items.filter((x) => x.id !== it.id);
-
-          ui.selectedItemId = bag.items[0] ? bag.items[0].id : null;
-
-          saveDraft();
-
-          renderAll();
-
-          showToast(`Removed "${it.label}"`);
-
-        });
-
-
-
-        // Retired gear form & list
-
-        els.retiredForm.addEventListener('submit', (e) => {
-
-          e.preventDefault();
-
-          state.retired.unshift({
-
-            id: `ret-${Date.now().toString(36)}`,
-
-            name: els.retName.value.trim(),
-
-            weightSaved: els.retSaved.value.trim() || '0g',
-
-            replacedBy: els.retReplaced.value.trim() || '—',
-
-            date: els.retDate.value.trim() || '2026',
-
-            reason: els.retReason.value.trim(),
-
-          });
-
-          els.retiredForm.reset();
-
-          saveDraft();
-
-          renderRetiredTab();
-
-          showToast('Added retired gear entry.');
-
-        });
-
-
-
-        els.retiredList.addEventListener('click', (e) => {
-
-          const btn = e.target.closest('button[data-del-ret]');
-
-          if (!btn) return;
-
-          state.retired = state.retired.filter((r) => r.id !== btn.dataset.delRet);
-
-          saveDraft();
-
-          renderRetiredTab();
-
-        });
-
-
-
-        // GitHub tab controls
-
-        [els.ghOwner, els.ghRepo, els.ghBranch, els.ghPath, els.ghToken, els.ghRemember].forEach((el) => {
-
-          el.addEventListener('change', saveGhConfig);
-
-        });
-
-        els.webpQ.addEventListener('input', () => { els.webpQLbl.textContent = `${els.webpQ.value}%`; });
-
-        els.webpW.addEventListener('input', () => { els.webpWLbl.textContent = `${els.webpW.value}px`; });
-
-        els.btnGhTest.addEventListener('click', testGithub);
-
-        els.btnGhPublish.addEventListener('click', publishToGithub);
-
-        els.btnGhPull.addEventListener('click', pullFromGithub);
-
-
-
-        // Site, Shader Lab, Snapshots & JSON tab
-
-        els.siteTitle.addEventListener('input', () => { state.site.title = els.siteTitle.value; saveDraft(); });
-
-        els.siteSubtitle.addEventListener('input', () => { state.site.subtitle = els.siteSubtitle.value; saveDraft(); });
-
-        els.siteTheme.addEventListener('change', () => { state.site.defaultTheme = els.siteTheme.value; saveDraft(); });
-
-        els.siteExportMode.addEventListener('change', () => { state.site.exportMode = els.siteExportMode.value; saveDraft(); });
-
-
-
-        const updateShader = () => {
-
-          state.site.shader = { sat: Number(els.shSat.value), con: Number(els.shCon.value), hue: Number(els.shHue.value) };
-
-          els.shSatLbl.textContent = `${state.site.shader.sat}%`;
-
-          els.shConLbl.textContent = `${state.site.shader.con}%`;
-
-          els.shHueLbl.textContent = `${state.site.shader.hue}°`;
-
-          saveDraft();
-
-          if (ui.liveSim) renderStage();
-
-        };
-
-        [els.shSat, els.shCon, els.shHue].forEach((el) => el.addEventListener('input', updateShader));
-
-        els.btnShaderReset.addEventListener('click', () => {
-
-          els.shSat.value = 135; els.shCon.value = 114; els.shHue.value = -12; updateShader();
-
-        });
-
-
-
-        els.btnSaveSnap.addEventListener('click', () => {
-
-          let snaps = [];
-
-          try { snaps = JSON.parse(localStorage.getItem(SNAPS_KEY) || '[]'); } catch (_) {}
-
-          const ts = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-
-          snaps.unshift({ label: `${ts} · ${state.bags.length} kits`, data: JSON.parse(JSON.stringify(state)) });
-
-          snaps = snaps.slice(0, 10);
-
-          try { localStorage.setItem(SNAPS_KEY, JSON.stringify(snaps)); } catch (_) {}
-
-          renderSiteTab();
-
-          showToast('Saved checkpoint to Snapshots Vault.');
-
-        });
-
-
-
-        els.snapsList.addEventListener('click', (e) => {
-
-          let snaps = [];
-
-          try { snaps = JSON.parse(localStorage.getItem(SNAPS_KEY) || '[]'); } catch (_) {}
-
-          const loadBtn = e.target.closest('[data-snap-load]');
-
-          const delBtn = e.target.closest('[data-snap-del]');
-
-          if (loadBtn) {
-
-            const sn = snaps[Number(loadBtn.dataset.snapLoad)];
-
-            if (sn && sn.data) {
-
-              try {
-
-                state = normalizeState(sn.data);
-
-                ensureUniqueSlugs();
-
-                ui.undoStack = [];
-
-                const ab = getActiveBag();
-
-                ui.selectedItemId = ab && ab.items[0] ? ab.items[0].id : null;
-
-                setMode('select');
-
-                saveDraft();
-
-                renderAll();
-
-                showToast(`Restored: ${sn.label}`);
-
-              } catch (err) { showToast(err.message); }
-
-            }
-
-          } else if (delBtn) {
-
-            snaps.splice(Number(delBtn.dataset.snapDel), 1);
-
-            try { localStorage.setItem(SNAPS_KEY, JSON.stringify(snaps)); } catch (_) {}
-
-            renderSiteTab();
-
-          }
-
-        });
-
-
-
-        els.btnCopyJson.addEventListener('click', () => copyText(els.rawJson.value, 'Copied bags-data.json!'));
-
-        els.btnApplyJson.addEventListener('click', () => {
-
-          els.jsonErr.classList.add('hidden');
-
-          try {
-
-            state = normalizeState(JSON.parse(els.rawJson.value));
-
-            ensureUniqueSlugs();
-
-            prunePhotoCache();
-
-            ui.undoStack = [];
-
-            const ab = getActiveBag();
-
-            ui.selectedItemId = ab && ab.items[0] ? ab.items[0].id : null;
-
-            setMode('select');
-
-            saveDraft();
-
-            renderAll();
-
-            showToast(`Applied JSON (${state.bags.length} kits loaded)!`);
-
+            const bag = getActiveBag();
+            const webp = await bagPhotoToWebp(bag, Number(els.webpQuality.value) / 100, Number(els.webpMaxW.value));
+            triggerDownloadBlob(webp.blob, `${bag.slug}.webp`);
+            showToast(`Saved ${bag.slug}.webp (${webp.width}×${webp.height} · ${webp.kb} KB)`);
           } catch (err) {
-
+            showToast(`WebP export error: ${err.message}`);
+          }
+        });
+// ... existing code ...
+          if (loadBtn) {
+            const snap = snaps[Number(loadBtn.dataset.snapRestore)];
+            if (snap && snap.data) {
+              try {
+                state = normalizeState(snap.data);
+                ensureUniqueSlugs();
+                ui.undoStack = [];
+                const activeBag = getActiveBag();
+                ui.selectedItemId = activeBag && activeBag.items[0] ? activeBag.items[0].id : null;
+                setMode('select');
+                saveDraft();
+                renderAll();
+                showToast(`Restored checkpoint: ${snap.label}`);
+              } catch (err) {
+                showToast(`Checkpoint error: ${err.message}`);
+              }
+            }
+          } else if (delBtn) {
+// ... existing code ...
+        els.btnApplyJson.addEventListener('click', () => {
+          els.jsonErr.classList.add('hidden');
+          try {
+            const parsed = JSON.parse(els.rawJsonArea.value);
+            state = normalizeState(parsed);
+            ensureUniqueSlugs();
+            prunePhotoCache();
+            ui.undoStack = [];
+            const activeBag = getActiveBag();
+            ui.selectedItemId = activeBag && activeBag.items[0] ? activeBag.items[0].id : null;
+            setMode('select');
+            saveDraft();
+            renderAll();
+            showToast(`Applied JSON (${state.bags.length} bags loaded)!`);
+          } catch (err) {
             els.jsonErr.textContent = `JSON Error: ${err.message}`;
-
             els.jsonErr.classList.remove('hidden');
-
           }
-
         });
-
-
-
-        els.btnResetDemo.addEventListener('click', () => {
-
-          photoCache = {};
-
-          try { localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(PHOTO_KEY); } catch (_) {}
-
-          state = createDefaultState();
-
-          ensureUniqueSlugs();
-
-          ui.undoStack = [];
-
-          ui.selectedItemId = state.bags[0].items[0].id;
-
-          setMode('select');
-
-          saveDraft();
-
-          renderAll();
-
-          showToast('Reset to default 3-bag demo!');
-
-        });
-
-
-
-        // Preview Modal controls
-
-        els.btnClosePreview.addEventListener('click', closePreviewModal);
-
-        els.btnVpDesk.addEventListener('click', () => {
-
-          els.previewIframe.style.width = '100%';
-
-          els.btnVpDesk.className = 'px-2.5 py-1 bg-lime text-[#09080d] font-bold cursor-pointer';
-
-          els.btnVpMob.className = 'px-2.5 py-1 text-muted hover:text-ink cursor-pointer';
-
-        });
-
-        els.btnVpMob.addEventListener('click', () => {
-
-          els.previewIframe.style.width = '390px';
-
-          els.btnVpMob.className = 'px-2.5 py-1 bg-lime text-[#09080d] font-bold cursor-pointer';
-
-          els.btnVpDesk.className = 'px-2.5 py-1 text-muted hover:text-ink cursor-pointer';
-
-        });
-
-        els.btnOpenTab.addEventListener('click', () => {
-
-          if (ui.previewBlobUrl) URL.revokeObjectURL(ui.previewBlobUrl);
-
-          ui.previewBlobUrl = URL.createObjectURL(new Blob([buildStandaloneHTML(state, 'embedded')], { type: 'text/html;charset=utf-8' }));
-
-          window.open(ui.previewBlobUrl, '_blank', 'noopener');
-
-        });
-
-        els.btnPrevDl.addEventListener('click', () => {
-
-          const html = buildStandaloneHTML(state, state.site.exportMode || 'external');
-
-          triggerDownload(new Blob([html], { type: 'text/html;charset=utf-8' }), 'bag.html');
-
-          showToast('Downloaded visitor-only bag.html!');
-
-        });
-
-
-
-        // Global Keyboard Shortcuts (All braces & typing guards audited)
-
-        document.addEventListener('keydown', (e) => {
-
-          const tag = (document.activeElement && document.activeElement.tagName) || '';
-
-          const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
-
-
-
-          if (e.key === 'Escape') {
-
-            if (!els.previewModal.classList.contains('hidden')) {
-
-              closePreviewModal();
-
-            } else if (ui.mode !== 'select') {
-
-              setMode('select');
-
-            } else if (!typing) {
-
-              ui.selectedItemId = null;
-
-              renderStage();
-
-              renderBagSidebar();
-
-            }
-
-            return;
-
-          }
-
-
-
-          // Ctrl+Z / Cmd+Z Undo
-
-          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) {
-
-            e.preventDefault();
-
-            performUndo();
-
-            return;
-
-          }
-
-
-
-          if (typing) return;
-
-
-
-          // Enter finishes traced shape
-
-          if (e.key === 'Enter' && ui.mode === 'trace' && ui.tracePts.length >= 3) {
-
-            e.preventDefault();
-
-            commitNewShape(ui.tracePts, 'Traced Object');
-
-            return;
-
-          }
-
-
-
-          // Delete / Backspace removes selected vertex in Edit Pts mode
-
-          if (ui.mode === 'edit' && ui.selectedVertexIdx >= 0 && (e.key === 'Delete' || e.key === 'Backspace')) {
-
-            const it = getSelectedItem();
-
-            if (it && Array.isArray(it.pts) && it.pts.length > 3 && it.pts[ui.selectedVertexIdx]) {
-
-              e.preventDefault();
-
-              pushUndo();
-
-              it.pts.splice(ui.selectedVertexIdx, 1);
-
-              ui.selectedVertexIdx = -1;
-
-              saveDraft();
-
-              renderStage();
-
-              renderToolButtons();
-
-              showToast('Deleted vertex.');
-
-              return;
-
-            }
-
-          }
-
-
-
-          // Arrow-key vertex nudge in Edit Pts mode (clamped to viewBox & undoable)
-
-          if (ui.mode === 'edit' && ui.selectedVertexIdx >= 0 && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-
-            const bag = getActiveBag(), it = getSelectedItem();
-
-            if (bag && it && it.pts[ui.selectedVertexIdx]) {
-
-              e.preventDefault();
-
-              if (!e.repeat) pushUndo();
-
-              const step = e.shiftKey ? 8 : 2;
-
-              const p = it.pts[ui.selectedVertexIdx];
-
-              if (e.key === 'ArrowLeft') p.x = Math.max(0, p.x - step);
-
-              if (e.key === 'ArrowRight') p.x = Math.min(bag.viewBoxW, p.x + step);
-
-              if (e.key === 'ArrowUp') p.y = Math.max(0, p.y - step);
-
-              if (e.key === 'ArrowDown') p.y = Math.min(bag.viewBoxH, p.y + step);
-
-              saveDraft();
-
-              renderStage();
-
-              return;
-
-            }
-
-          }
-
-
-
-          const k = e.key.toLowerCase();
-
-          if (k === 's') setMode('select');
-
-          else if (k === 't') setMode('trace');
-
-          else if (k === 'b') setMode('lasso');
-
-          else if (k === 'o') setMode('oval');
-
-          else if (k === 'e') setMode('edit');
-
-          else if (k === 'v') {
-
-            ui.liveSim = !ui.liveSim;
-
-            if (ui.liveSim && ui.mode !== 'select') setMode('select');
-
-            else { renderToolButtons(); renderStage(); }
-
-          }
-
-        });
-
-      }
-
-
-
-      /* -----------------------------------------------------------------------
-
-         13. BOOTSTRAP
-
-         ----------------------------------------------------------------------- */
-
-      function init() {
-
-        let savedTheme = 'void';
-
-        try { savedTheme = localStorage.getItem('z3_console_theme') || 'void'; } catch (_) {}
-
-        setTheme(savedTheme);
-
-        loadDraft();
-
-        loadGhConfig();
-
-        const ab = getActiveBag();
-
-        ui.selectedItemId = ab && ab.items[0] ? ab.items[0].id : null;
-
-        switchTab('bag');
-
-        bindEvents();
-
-        renderAll();
-
-      }
-
-
-
-      init();
-
-    })();
-
-  </script>
-
-</body>
-
-</html>
+// ... existing code ...
