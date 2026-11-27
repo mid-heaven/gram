@@ -268,7 +268,7 @@
 
     .stage-scroll { flex: 1; overflow: auto; display: flex; align-items: flex-start; justify-content: flex-start; padding: 24px; min-height: 320px; }
 
-    .stage-sizer { position: relative; flex-shrink: 0; width: 100%; max-width: 920px; margin: auto; }
+    .stage-sizer { position: relative; flex-shrink: 0; margin: auto; transition: width .16s ease; }
 
     .flatlay-wrap {
 
@@ -282,7 +282,7 @@
 
     .mode-draw .flatlay-wrap, .mode-edit .flatlay-wrap { touch-action: none; }
 
-    .flatlay-img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+    .flatlay-img { display: block; width: 100%; height: 100%; object-fit: fill; user-select: none; -webkit-user-drag: none; }
 
     .flatlay-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; touch-action: manipulation; overflow: visible; }
 
@@ -448,7 +448,7 @@
 
     .modal-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 14px; overflow: hidden; }
 
-    .preview-frame { width: 100%; height: 100%; border: 1px solid var(--line-strong); border-radius: 12px; background: #0c0b0f; transition: width .22s ease; box-shadow: 0 24px 64px rgba(0,0,0,.6); }
+    .preview-frame { width: 100%; height: 100%; border: 1px solid var(--line-strong); border-radius: 12px; background: #0c0b0f; transition: width .22s ease, max-height .22s ease; box-shadow: 0 24px 64px rgba(0,0,0,.6); }
 
 
 
@@ -494,7 +494,7 @@
 
         <span class="serif" style="font-style:italic;font-size:17px;color:var(--rose);">archive studio</span>
 
-        <span class="brand-tag mono" style="margin-left:4px;">Folders · Interactive 3D Lift</span>
+        <span class="brand-tag mono" style="margin-left:4px;">Folders · Adaptive Sizing · 3D Lift</span>
 
       </div>
 
@@ -584,7 +584,7 @@
 
             <button id="btn-zoom-in" type="button" aria-label="Zoom in">+</button>
 
-            <button id="btn-zoom-reset" type="button" style="border-left:1px solid var(--line);font-size:10px;">1:1</button>
+            <button id="btn-zoom-reset" type="button" style="border-left:1px solid var(--line);font-size:10px;">Fit</button>
 
           </div>
 
@@ -928,7 +928,7 @@
 
             <div>
 
-              <div class="card-hdr" style="font-size:11px;color:var(--muted);"><span>Max Photo Width</span><span id="webp-w-lbl" class="mono" style="color:var(--sky);">1800px</span></div>
+              <div class="card-hdr" style="font-size:11px;color:var(--muted);"><span>Max Photo Edge</span><span id="webp-w-lbl" class="mono" style="color:var(--sky);">1800px</span></div>
 
               <input id="webp-w" type="range" min="800" max="2400" step="100" value="1800" />
 
@@ -1126,7 +1126,7 @@
 
         <strong style="font-size:13px;">Visitor Gallery Preview</strong>
 
-        <span style="font-size:11.5px;color:var(--muted);">Read-only standalone page — auto-detects mobile &amp; 1-tap toggle</span>
+        <span style="font-size:11.5px;color:var(--muted);">Adapts to every photo's aspect ratio + mobile 1-tap</span>
 
       </div>
 
@@ -1327,6 +1327,8 @@
           els.deviceBadge.style.color = ui.isMobile ? 'var(--sky)' : 'var(--muted)';
 
         }
+
+        if (state) applyStageZoom();
 
       }
 
@@ -1632,11 +1634,11 @@
 
               id: 'ph-vinyl-cafe', folderId: 'fld-places', slug: 'upstairs-vinyl-kissaten',
 
-              title: 'Upstairs Vinyl Kissaten', category: '35mm Film', meta: 'Sep 2026 · Quiet Afternoon',
+              title: 'Upstairs Vinyl Kissaten', category: '35mm Film', meta: 'Sep 2026 · Vertical Frame',
 
-              caption: 'Twelve wooden seats, zero Wi-Fi, amber horn speakers, and dark-roast nel-drip coffee. A standard gallery frame with no traced hotspots.',
+              caption: 'Twelve wooden seats, zero Wi-Fi, amber horn speakers, and dark-roast nel-drip coffee. A vertical portrait frame demonstrating adaptive picture sizing.',
 
-              viewBoxW: 1000, viewBoxH: 625, hasCustomPhoto: false,
+              viewBoxW: 750, viewBoxH: 960, hasCustomPhoto: false,
 
               items: [],
 
@@ -1820,7 +1822,7 @@
 
         if (photoCache[photo.id]) return photoCache[photo.id];
 
-        const key = `${photo.id}_${photo.items.length}_${photo.title}`;
+        const key = `${photo.id}_${photo.items.length}_${photo.title}_${photo.viewBoxW}x${photo.viewBoxH}`;
 
         if (demoPhotoCache[key]) return demoPhotoCache[key];
 
@@ -1836,7 +1838,7 @@
 
         const [m1, m2] = moods[Math.abs((photo.slug.charCodeAt(0) || 0) + photo.slug.length) % moods.length];
 
-        const bg = ctx.createRadialGradient(W * 0.28, H * 0.18, 40, W * 0.55, H * 0.6, W * 0.85);
+        const bg = ctx.createRadialGradient(W * 0.28, H * 0.18, 40, W * 0.55, H * 0.6, Math.max(W, H) * 0.85);
 
         bg.addColorStop(0, m1); bg.addColorStop(1, m2);
 
@@ -1878,23 +1880,23 @@
 
         } else {
 
-          const glow = ctx.createRadialGradient(W * 0.62, H * 0.42, 10, W * 0.62, H * 0.42, W * 0.36);
+          const glow = ctx.createRadialGradient(W * 0.56, H * 0.38, 12, W * 0.56, H * 0.38, Math.min(W, H) * 0.45);
 
-          glow.addColorStop(0, 'rgba(255,196,120,0.28)'); glow.addColorStop(1, 'rgba(255,196,120,0)');
+          glow.addColorStop(0, 'rgba(255,196,120,0.32)'); glow.addColorStop(1, 'rgba(255,196,120,0)');
 
           ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
 
-          ctx.strokeStyle = 'rgba(240,235,226,0.12)'; ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(240,235,226,0.14)'; ctx.lineWidth = 1.5;
 
-          ctx.strokeRect(W * 0.08, H * 0.12, W * 0.84, H * 0.76);
+          ctx.strokeRect(W * 0.08, H * 0.08, W * 0.84, H * 0.84);
 
-          ctx.fillStyle = 'rgba(240,235,226,0.75)'; ctx.font = 'italic 36px Georgia, serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(240,235,226,0.78)'; ctx.font = `italic ${Math.round(Math.min(W, H) * 0.052)}px Georgia, serif`; ctx.textAlign = 'center';
 
-          ctx.fillText(photo.title, W / 2, H / 2 - 6);
+          ctx.fillText(photo.title, W / 2, H / 2 - 8);
 
-          ctx.fillStyle = 'rgba(240,235,226,0.42)'; ctx.font = '500 12px monospace';
+          ctx.fillStyle = 'rgba(240,235,226,0.46)'; ctx.font = '500 12px monospace';
 
-          ctx.fillText(`${(photo.category || 'GALLERY').toUpperCase()}  ·  UPLOAD YOUR PHOTO ↑`, W / 2, H / 2 + 28);
+          ctx.fillText(`${W}×${H} · ${(photo.category || 'GALLERY').toUpperCase()}`, W / 2, H / 2 + 24);
 
         }
 
@@ -2034,17 +2036,19 @@
 
       }
 
-      async function photoToWebp(photo, quality = 0.84, maxWidth = 1800) {
+      async function photoToWebp(photo, quality = 0.84, maxEdge = 1800) {
 
         const q = Math.max(0.5, Math.min(0.95, Number(quality) || 0.84));
 
-        const mw = Math.max(600, Math.min(3200, Number(maxWidth) || 1800));
+        const me = Math.max(600, Math.min(3200, Number(maxEdge) || 1800));
 
         const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error(`Decode failed: ${photo.slug}`)); im.src = getPhotoSrc(photo); });
 
         const ow = img.naturalWidth || photo.viewBoxW || 1000, oh = img.naturalHeight || photo.viewBoxH || 625;
 
-        const sc = ow > mw ? mw / ow : 1;
+        const longest = Math.max(ow, oh);
+
+        const sc = longest > me ? me / longest : 1;
 
         const outW = Math.max(1, Math.round(ow * sc)), outH = Math.max(1, Math.round(oh * sc));
 
@@ -2418,7 +2422,7 @@
 
          ISOLATED EDITORIAL VISITOR GALLERY GENERATOR (ZERO STUDIO CODE)
 
-         Auto Mobile Detection + True 1-Tap Choose & Unchoose + 3D Lift Rim
+         Adaptive Picture Sizing + Auto Mobile Detection + 1-Tap + 3D Lift Rim
 
          ===================================================================== */
 
@@ -2594,15 +2598,23 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
 
 
-/* Editorial Photo Grid */
+/* Adaptive Masonry Editorial Photo Grid (Each picture keeps its natural aspect ratio) */
 
-.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:26px;}
+.photo-grid{column-count:3;column-gap:26px;}
 
-.ph-card{cursor:pointer;display:flex;flex-direction:column;gap:11px;}
+.photo-grid.cols-2{column-count:2;}
+
+.photo-grid.cols-1{column-count:1;max-width:620px;}
+
+@media(max-width:1020px){.photo-grid{column-count:2;column-gap:20px;}}
+
+@media(max-width:640px){.photo-grid,.photo-grid.cols-2{column-count:1;}}
+
+.ph-card{cursor:pointer;display:inline-flex;width:100%;flex-direction:column;gap:10px;break-inside:avoid;-webkit-column-break-inside:avoid;margin-bottom:28px;}
 
 .ph-frame{
 
-  position:relative;aspect-ratio:16/10.5;border-radius:14px;overflow:hidden;
+  position:relative;width:100%;border-radius:14px;overflow:hidden;
 
   background:var(--surf);border:1px solid var(--line);box-shadow:var(--elev);
 
@@ -2632,7 +2644,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
 
 
-/* Hover styles ONLY on real hover-capable pointers (fixes iOS Safari double-tap bug!) */
+/* Hover styles ONLY on real hover-capable pointers (fixes iOS Safari double-tap bug) */
 
 @media (hover: hover) and (pointer: fine) {
 
@@ -2652,19 +2664,19 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
 
 
-/* Detail Inspection View */
+/* Detail Inspection View (Picture adapts cleanly to both width & height) */
 
-.detail-layout{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:1fr;min-height:calc(100vh - 61px);}
+.detail-layout{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr;min-height:calc(100vh - 61px);}
 
 @media(min-width:1024px){.detail-layout{grid-template-columns:minmax(0,1fr) 370px;height:calc(100vh - 61px);overflow:hidden;}}
 
-.stage-pane{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative;overflow:hidden;}
+.stage-pane{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative;overflow:hidden;min-width:0;min-height:0;}
 
-.stage-vp{position:relative;width:100%;max-width:980px;border-radius:14px;overflow:hidden;border:1px solid var(--line2);box-shadow:var(--elev);background:#09080c;}
+.stage-vp{position:relative;max-width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line2);box-shadow:var(--elev);background:#09080c;transition:width .18s ease;}
 
-.fl-wrap{position:relative;width:100%;line-height:0;transform-origin:0 0;transition:transform .42s cubic-bezier(.22,1,.36,1);}
+.fl-wrap{position:relative;width:100%;height:100%;line-height:0;transform-origin:0 0;transition:transform .42s cubic-bezier(.22,1,.36,1);}
 
-.fl-img,.lift-img{display:block;width:100%;height:auto;user-select:none;transition:filter .25s;}
+.fl-img,.lift-img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;transition:filter .25s;}
 
 .grade-on .fl-img,.grade-on .lift-img{filter:saturate(${sh.sat}%) contrast(${sh.con}%) hue-rotate(${sh.hue}deg);}
 
@@ -2688,7 +2700,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
 .loupe-rst{position:absolute;top:12px;right:12px;z-index:35;display:none;padding:7px 13px;border-radius:999px;background:rgba(14,13,18,.88);backdrop-filter:blur(8px);border:1px solid var(--rose);color:var(--rose);font-size:11px;font-weight:600;cursor:pointer;}
 
-.stage-hint{width:100%;max-width:980px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:11.5px;color:var(--muted);}
+.stage-hint{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:11.5px;color:var(--muted);}
 
 
 
@@ -2752,7 +2764,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
 [data-mobile="true"] .cat-pill{min-height:34px;padding:6px 13px;}
 
-[data-mobile="true"] .photo-grid{grid-template-columns:1fr;gap:22px;}
+[data-mobile="true"] .photo-grid,.photo-grid.cols-2{column-count:1;}
 
 [data-mobile="true"] .stage-pane{padding:12px 12px 10px;justify-content:flex-start;}
 
@@ -2849,6 +2861,48 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
     return {x:Math.max(0,x1-pad),y:Math.max(0,y1-pad),width:Math.max(12,Math.min(vw,x2+pad)-Math.max(0,x1-pad)),height:Math.max(12,Math.min(vh,y2+pad)-Math.max(0,y1-pad))};
 
   }
+
+
+
+  /* Dynamically adapts picture viewport to natural aspect ratio + available screen space */
+
+  function fitDetailStage(){
+
+    const p=curPhoto(), pane=document.getElementById('v-stage-pane'), vp=document.getElementById('v-vp'), hint=document.getElementById('v-hint'), img=document.getElementById('v-img');
+
+    if(!p||!pane||!vp)return;
+
+    let w=p.viewBoxW||1000, h=p.viewBoxH||625;
+
+    if(!p.items.length&&img&&img.naturalWidth>0&&img.naturalHeight>0){w=img.naturalWidth;h=img.naturalHeight;}
+
+    const ratio=w/h;
+
+    const isDeskSplit=window.innerWidth>=1024&&!st.isMobile;
+
+    const padX=st.isMobile?24:48;
+
+    const availW=Math.max(200,(pane.clientWidth||window.innerWidth)-padX);
+
+    const availH=isDeskSplit
+
+      ?Math.max(240,(pane.clientHeight||window.innerHeight-64)-86)
+
+      :Math.max(220,Math.round(window.innerHeight*(st.isMobile?0.62:0.68)));
+
+    const naturalCap=Math.max(w,isDeskSplit?540:availW);
+
+    const fitW=Math.max(180,Math.min(availW,availH*ratio,naturalCap));
+
+    vp.style.width=Math.round(fitW)+'px';
+
+    vp.style.aspectRatio=w+' / '+h;
+
+    if(hint)hint.style.maxWidth=Math.round(fitW)+'px';
+
+  }
+
+
 
   function resetLoupe(){st.zoomed=false;const w=document.getElementById('v-wrap'),r=document.getElementById('v-loupe-rst');if(w)w.style.transform='translate(0px,0px) scale(1)';if(r)r.style.display='none';}
 
@@ -3048,6 +3102,8 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
     const activeFld=getFolder(st.folderId);
 
+    const colCls=vis.length===1?'cols-1':vis.length===2?'cols-2':'';
+
 
 
     root.innerHTML='<header class="nav"><div class="nav-in"><a class="brand" id="v-home"><span class="brand-name serif">'+esc(DATA.site.title)+'</span><span class="brand-sub mono">archive</span></a>'
@@ -3080,11 +3136,15 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
       +(vis.length
 
-        ?'<div class="photo-grid">'+vis.map(p=>{
+        ?'<div class="photo-grid '+colCls+'">'+vis.map(p=>{
 
           const fl=getFolder(p.folderId);
 
-          return '<article class="ph-card" data-open-ph="'+esc(p.slug)+'"><div class="ph-frame"><img src="'+esc(p.photoSrc)+'" alt="'+esc(p.title)+'" loading="lazy" />'
+          const rawR=(p.viewBoxW||1000)/(p.viewBoxH||625);
+
+          const ar=Math.max(0.55,Math.min(2.35,rawR)).toFixed(4);
+
+          return '<article class="ph-card" data-open-ph="'+esc(p.slug)+'"><div class="ph-frame" style="aspect-ratio:'+ar+';"><img src="'+esc(p.photoSrc)+'" alt="'+esc(p.title)+'" loading="lazy" />'
 
             +(p.items.length?'<span class="ph-badge">✦ '+p.items.length+' interactive</span>':'')+'</div>'
 
@@ -3168,9 +3228,9 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
       +'<button id="v-grade" class="pill-btn '+(st.grade?'active':'')+'">Tone</button><button id="v-theme" class="pill-btn">'+(st.theme==='void'?'◐':'◑')+'</button></div></div></header>'
 
-      +'<div class="detail-layout"><section class="stage-pane"><div id="v-vp" class="stage-vp"><button id="v-loupe-rst" class="loupe-rst">Reset Zoom 1×</button>'
+      +'<div class="detail-layout"><section id="v-stage-pane" class="stage-pane"><div id="v-vp" class="stage-vp" style="aspect-ratio:'+p.viewBoxW+' / '+p.viewBoxH+';"><button id="v-loupe-rst" class="loupe-rst">Reset Zoom 1×</button>'
 
-      +'<div id="v-wrap" class="fl-wrap '+(st.grade?'grade-on':'')+' '+(st.xray?'xray-on':'')+'"><img src="'+esc(p.photoSrc)+'" alt="'+esc(p.title)+'" class="fl-img" />'
+      +'<div id="v-wrap" class="fl-wrap '+(st.grade?'grade-on':'')+' '+(st.xray?'xray-on':'')+'"><img id="v-img" src="'+esc(p.photoSrc)+'" alt="'+esc(p.title)+'" class="fl-img" />'
 
       +'<svg id="v-svg" class="fl-svg" viewBox="0 0 '+p.viewBoxW+' '+p.viewBoxH+'" preserveAspectRatio="xMidYMid meet"><defs>'
 
@@ -3192,7 +3252,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
       +'</g></svg></div><div id="v-pill" class="pill-hov"></div></div>'
 
-      +'<div class="stage-hint"><span>'+(p.meta?esc(p.meta):esc(p.category||'Gallery'))+'</span><span>'+(hasObj?(st.isMobile?'Tap object to choose · Tap again to unchoose':'Hover to lift · Click to select / unselect · ← / →'):'Use ‹ / › to browse folder')+'</span></div></section>'
+      +'<div id="v-hint" class="stage-hint"><span>'+(p.meta?esc(p.meta):esc(p.category||'Gallery'))+'</span><span>'+(hasObj?(st.isMobile?'Tap object to choose · Tap again to unchoose':'Hover to lift · Click to select / unselect · ← / →'):'Use ‹ / › to browse folder')+'</span></div></section>'
 
       +'<aside class="side-pane"><div class="side-top">'
 
@@ -3238,6 +3298,12 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
 
 
+    const imgEl=document.getElementById('v-img');
+
+    if(imgEl)imgEl.onload=()=>{fitDetailStage();if(st.loupe&&st.selId)zoomTo(st.selId);};
+
+
+
     const vp=document.getElementById('v-vp'), sg=document.getElementById('v-shapes'), pill=document.getElementById('v-pill'), svgEl=document.getElementById('v-svg');
 
     const movePill=(e,it)=>{
@@ -3259,8 +3325,6 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
     };
 
 
-
-    /* Desktop hover only (strictly ignored on touch / mobile so 1st tap never gets swallowed) */
 
     if(sg){
 
@@ -3297,8 +3361,6 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
     }
 
 
-
-    /* Unified 1-Tap Choose & Unchoose on SVG (Touch pointerup + Mouse click with dedup guard) */
 
     let tapDown=null;
 
@@ -3384,6 +3446,10 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
     }
 
+    fitDetailStage();
+
+    requestAnimationFrame(fitDetailStage);
+
     updateInteractive();
 
     if(st.loupe&&st.selId)setTimeout(()=>zoomTo(st.selId),60);
@@ -3418,7 +3484,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
   window.addEventListener('hashchange',applyHash);
 
-  window.addEventListener('resize',()=>{
+  const onViewportChange=()=>{
 
     const nextMob=detectMob();
 
@@ -3430,11 +3496,19 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
       st.hovId=null; render();
 
+    } else if(st.view==='detail'){
+
+      fitDetailStage();
+
     }
 
-    if(st.zoomed&&st.selId)zoomTo(st.selId);
+    if(st.zoomed&&st.selId)setTimeout(()=>zoomTo(st.selId),40);
 
-  });
+  };
+
+  window.addEventListener('resize',onViewportChange);
+
+  window.addEventListener('orientationchange',()=>setTimeout(onViewportChange,120));
 
   window.addEventListener('keydown',e=>{
 
@@ -3616,13 +3690,37 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
       }
 
+      /* Dynamically fits any portrait, square, or landscape photo inside the authoring stage */
+
       function applyStageZoom() {
+
+        const ph = getActivePhoto();
+
+        const vw = (ph && ph.viewBoxW) || 1000, vh = (ph && ph.viewBoxH) || 625;
+
+        const ratio = vw / vh;
+
+        const pad = ui.isMobile ? 24 : 48;
+
+        const isDesktop = window.innerWidth >= 1024;
+
+        const availW = Math.max(220, (els.stageScroll.clientWidth || 720) - pad);
+
+        const availH = isDesktop
+
+          ? Math.max(240, (els.stageScroll.clientHeight || 520) - pad)
+
+          : Math.max(240, Math.round(window.innerHeight * 0.56));
+
+        const fitW = Math.max(180, Math.min(availW, availH * ratio, Math.max(vw, 520)));
 
         els.zoomReadout.textContent = `${Math.round(ui.zoom * 100)}%`;
 
-        els.stageSizer.style.width = ui.zoom > 1 ? `${Math.round(ui.zoom * 100)}%` : '100%';
+        els.stageSizer.style.width = `${Math.round(fitW * ui.zoom)}px`;
 
-        els.stageSizer.style.maxWidth = ui.zoom > 1 ? 'none' : '920px';
+        els.stageSizer.style.maxWidth = 'none';
+
+        els.flatlayWrap.style.aspectRatio = `${vw} / ${vh}`;
 
       }
 
@@ -3738,7 +3836,9 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
         const vw = ph.viewBoxW || 1000, vh = ph.viewBoxH || 625;
 
-        els.stageDims.textContent = `${vw}×${vh}`;
+        const orient = vw > vh ? 'Landscape' : vh > vw ? 'Portrait' : 'Square';
+
+        els.stageDims.textContent = `${vw}×${vh} · ${orient}`;
 
         els.stageSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
 
@@ -3874,7 +3974,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
 
 
-      /* --- GEOMETRY & PHOTO UPLOAD --- */
+      /* --- GEOMETRY & PHOTO UPLOAD (Portrait + Landscape Safe Scaling) --- */
 
       function svgPtFromEvent(e) {
 
@@ -3926,7 +4026,9 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
             const rawW = im.naturalWidth || 1000, rawH = im.naturalHeight || 625;
 
-            const maxDim = 2000, sc = rawW > maxDim ? maxDim / rawW : 1;
+            const maxDim = 2000, longest = Math.max(rawW, rawH);
+
+            const sc = longest > maxDim ? maxDim / longest : 1;
 
             const newW = Math.round(rawW * sc), newH = Math.round(rawH * sc);
 
@@ -3954,7 +4056,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
             ph.viewBoxW = newW; ph.viewBoxH = newH; ph.hasCustomPhoto = true;
 
-            photoCache[ph.id] = cachedUrl; ui.lastImgSrc = ''; ui.lastSimLiftKey = '';
+            photoCache[ph.id] = cachedUrl; ui.lastImgSrc = ''; ui.lastSimLiftKey = ''; ui.zoom = 1;
 
             savePhotosToStorage(); saveDraft(); renderAll(); showToast(`Loaded ${file.name} (${newW}×${newH})`);
 
@@ -4096,7 +4198,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
             ui.selectedItemId = vis[0].items[0] ? vis[0].items[0].id : null;
 
-            ui.undoStack = []; ui.lastSimLiftKey = '';
+            ui.undoStack = []; ui.lastSimLiftKey = ''; ui.zoom = 1;
 
           }
 
@@ -4162,7 +4264,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
           const btn = e.target.closest('[data-ph-id]'); if (!btn) return;
 
-          state.activePhotoId = btn.dataset.phId; ui.undoStack = []; ui.lastSimLiftKey = '';
+          state.activePhotoId = btn.dataset.phId; ui.undoStack = []; ui.lastSimLiftKey = ''; ui.zoom = 1;
 
           const p = getActivePhoto(); ui.selectedItemId = p && p.items[0] ? p.items[0].id : null;
 
@@ -4178,7 +4280,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
           const np = { id: `ph-${Date.now().toString(36)}`, folderId: fid, slug: `frame-${n}`, title: `Untitled Frame ${n}`, category: 'Gallery', meta: '2026', caption: 'Upload a photo and optionally trace interactive objects.', viewBoxW: 1000, viewBoxH: 625, hasCustomPhoto: false, items: [] };
 
-          state.photos.push(np); ensureUniqueSlugs(); state.activePhotoId = np.id; ui.selectedItemId = null; ui.undoStack = []; ui.lastSimLiftKey = '';
+          state.photos.push(np); ensureUniqueSlugs(); state.activePhotoId = np.id; ui.selectedItemId = null; ui.undoStack = []; ui.lastSimLiftKey = ''; ui.zoom = 1;
 
           saveDraft(); setMode('select'); renderAll(); showToast(`Added "${np.title}"`);
 
@@ -4210,7 +4312,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
           state.photos.push(copy); ensureUniqueSlugs(); state.activePhotoId = copy.id;
 
-          ui.selectedItemId = copy.items[0] ? copy.items[0].id : null; ui.undoStack = []; ui.lastSimLiftKey = '';
+          ui.selectedItemId = copy.items[0] ? copy.items[0].id : null; ui.undoStack = []; ui.lastSimLiftKey = ''; ui.zoom = 1;
 
           savePhotosToStorage(); saveDraft(); renderAll(); showToast(`Duplicated "${p.title}"`);
 
@@ -4228,7 +4330,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
           state.activePhotoId = next.id; ui.selectedItemId = next.items[0] ? next.items[0].id : null;
 
-          ui.undoStack = []; ui.lastSimLiftKey = ''; savePhotosToStorage(); saveDraft(); renderAll(); showToast(`Deleted "${p.title}"`);
+          ui.undoStack = []; ui.lastSimLiftKey = ''; ui.zoom = 1; savePhotosToStorage(); saveDraft(); renderAll(); showToast(`Deleted "${p.title}"`);
 
         });
 
@@ -4578,7 +4680,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
             const s = snaps[Number(ld.dataset.snapLoad)];
 
-            if (s && s.data) { try { state = normalizeState(s.data); ensureUniqueSlugs(); ui.undoStack = []; ui.lastImgSrc = ''; ui.lastSimLiftKey = ''; ui.activeFolderFilter = 'ALL'; const ap = getActivePhoto(); ui.selectedItemId = ap && ap.items[0] ? ap.items[0].id : null; setMode('select'); saveDraft(); renderAll(); showToast('Restored snapshot.'); } catch (err) { showToast(err.message); } }
+            if (s && s.data) { try { state = normalizeState(s.data); ensureUniqueSlugs(); ui.undoStack = []; ui.lastImgSrc = ''; ui.lastSimLiftKey = ''; ui.activeFolderFilter = 'ALL'; ui.zoom = 1; const ap = getActivePhoto(); ui.selectedItemId = ap && ap.items[0] ? ap.items[0].id : null; setMode('select'); saveDraft(); renderAll(); showToast('Restored snapshot.'); } catch (err) { showToast(err.message); } }
 
           } else if (dl) { snaps.splice(Number(dl.dataset.snapDel), 1); try { localStorage.setItem(SNAPS_KEY, JSON.stringify(snaps)); } catch (_) {} renderSiteTab(); }
 
@@ -4590,7 +4692,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
           els.jsonErr.classList.add('hidden');
 
-          try { state = normalizeState(JSON.parse(els.rawJson.value)); ensureUniqueSlugs(); prunePhotoCache(); ui.undoStack = []; ui.lastImgSrc = ''; ui.lastSimLiftKey = ''; ui.activeFolderFilter = 'ALL'; const ap = getActivePhoto(); ui.selectedItemId = ap && ap.items[0] ? ap.items[0].id : null; setMode('select'); saveDraft(); renderAll(); showToast(`Loaded ${state.photos.length} photos!`); }
+          try { state = normalizeState(JSON.parse(els.rawJson.value)); ensureUniqueSlugs(); prunePhotoCache(); ui.undoStack = []; ui.lastImgSrc = ''; ui.lastSimLiftKey = ''; ui.activeFolderFilter = 'ALL'; ui.zoom = 1; const ap = getActivePhoto(); ui.selectedItemId = ap && ap.items[0] ? ap.items[0].id : null; setMode('select'); saveDraft(); renderAll(); showToast(`Loaded ${state.photos.length} photos!`); }
 
           catch (err) { els.jsonErr.textContent = `JSON Error: ${err.message}`; els.jsonErr.classList.remove('hidden'); }
 
@@ -4598,7 +4700,7 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
         els.btnResetDemo.addEventListener('click', () => {
 
-          photoCache = {}; ui.lastImgSrc = ''; ui.lastSimLiftKey = ''; ui.activeFolderFilter = 'ALL';
+          photoCache = {}; ui.lastImgSrc = ''; ui.lastSimLiftKey = ''; ui.activeFolderFilter = 'ALL'; ui.zoom = 1;
 
           try { localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(PHOTO_KEY); } catch (_) {}
 
@@ -4608,9 +4710,29 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
 
         });
 
-        els.btnVpDesk.addEventListener('click', () => { els.previewIframe.style.width = '100%'; els.btnVpDesk.style.cssText = 'background:var(--accent);color:#0c0b0f;'; els.btnVpMob.style.cssText = ''; });
+        els.btnVpDesk.addEventListener('click', () => {
 
-        els.btnVpMob.addEventListener('click', () => { els.previewIframe.style.width = '390px'; els.btnVpMob.style.cssText = 'background:var(--accent);color:#0c0b0f;'; els.btnVpDesk.style.cssText = ''; });
+          els.previewIframe.style.width = '100%';
+
+          els.previewIframe.style.maxHeight = '100%';
+
+          els.btnVpDesk.style.cssText = 'background:var(--accent);color:#0c0b0f;';
+
+          els.btnVpMob.style.cssText = '';
+
+        });
+
+        els.btnVpMob.addEventListener('click', () => {
+
+          els.previewIframe.style.width = '390px';
+
+          els.previewIframe.style.maxHeight = '844px';
+
+          els.btnVpMob.style.cssText = 'background:var(--accent);color:#0c0b0f;';
+
+          els.btnVpDesk.style.cssText = '';
+
+        });
 
         els.btnOpenTab.addEventListener('click', () => {
 
@@ -4721,6 +4843,8 @@ button,.ph-card,.fld-card,.v-shape{touch-action:manipulation;}
           ui.selectedItemId = ap && ap.items[0] ? ap.items[0].id : null;
 
           switchTab('archive'); bindEvents(); renderAll();
+
+          requestAnimationFrame(applyStageZoom);
 
         } catch (err) { showToast(`Init error: ${err.message}`); }
 
