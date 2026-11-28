@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1795849797557,
+  "updatedAt": 1795849862399,
   "site": {
     "title": "z3itq3ist",
     "subtitle": "A curated visual archive of everyday objects, quiet workspaces, and still frames.",
@@ -67,8 +67,8 @@
       "photoSrc": "",
       "hasCustomPhoto": true,
       "dimBg": true,
-      "outlineColor": "#d2ff6b",
-      "cardBg": "",
+      "outlineColor": "#5eead4",
+      "cardBg": "#1b1826",
       "items": [
         {
           "id": "obj-2e2qw",
